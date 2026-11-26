@@ -26,6 +26,7 @@ T2: Create `src/styles/tailwind.css`.
 T3: Edit `src/components/Layout.astro` → add `import '../styles/tailwind.css';`.
 T4: Edit `src/pages/index.astro` → remove line `<div class="container mx-auto px-4 py-8">\n  <Layout>`.
 T5: Stage and commit all changes.
+T6: Fix `/pages/checkout.astro` and `/pages/shop.astro` invalid container div wrapping Layout.
 
 ## Log
 L1: User asked to validate layout and documentation of Tailwind. Found that Tailwind was not integrated (no CSS import), used v3 config files incompatible with Vite plugin, and had an invalid HTML structure wrapping Layout in a container div.
