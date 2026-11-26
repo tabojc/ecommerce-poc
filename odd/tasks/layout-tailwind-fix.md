@@ -29,3 +29,4 @@ T5: Stage and commit all changes.
 
 ## Log
 L1: User asked to validate layout and documentation of Tailwind. Found that Tailwind was not integrated (no CSS import), used v3 config files incompatible with Vite plugin, and had an invalid HTML structure wrapping Layout in a container div.
+L2: 2026-11-26 — Commit `25aa494` created on `dev` with message `fix(css): integrate tailwind v4 and fix layout nesting`. Build and dev smoke check passed (HTTP 200).
