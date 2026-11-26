@@ -3,7 +3,7 @@ import { getCart } from '../lib/cart';
 import Layout from '../components/Layout.astro';
 import ProductCard from '../components/ProductCard.astro';
 
-const products = await fetch('/api/products').then(res => res.json());
+const { products } = await fetch(new URL('/api/products', Astro.url).href).then(res => res.json());
 const cart = getCart();
 ---
 
