@@ -33,6 +33,22 @@ Before claiming anything is complete, always run at minimum:
 
 Report results as observed (`<command>: <result>`), never as assumed. If a required check fails or cannot run, say so explicitly and mark the work as partial — do not present it as finished.
 
+## TDD Requirement (MANDATORY)
+
+All new behavior changes must follow **Test-Driven Development**:
+
+- **RED**: Write a failing test that defines the expected behavior (observed failure before implementation).
+- **GREEN**: Implement the minimal code to make the test pass.
+- **REFACTOR**: Improve code while tests stay green.
+
+Rules:
+- One test per requested business rule.
+- For every existing command/option touched, add a regression test proving previous behavior still holds.
+- Tests go through the public interface (API endpoints, exported functions), not internal details.
+- Test scratch state (temp dirs, localStorage mocks) lives outside the worktree in `mktemp -d` or is cleaned up before commit.
+- No test runner? Document the exception and run proportionate functional/structural checks instead.
+- `npm test` must pass before any "done" claim.
+
 ## Implementation Rules
 
 - **Landing-first priority**: Engage stakeholders first with the landing page (`src/pages/index.astro`) before building deeper flows.
