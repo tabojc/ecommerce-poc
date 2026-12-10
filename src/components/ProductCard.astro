@@ -9,10 +9,9 @@ interface Props {
     category?: string | null;
     stock?: number;
   };
-  addToCart?: (productId: number, quantity?: number) => void;
 }
 
-const { product, addToCart } = Astro.props;
+const { product } = Astro.props;
 
 const formattedPrice = new Intl.NumberFormat('es-AR', {
   style: 'currency',

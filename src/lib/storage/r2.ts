@@ -1,4 +1,3 @@
-import type { R2Bucket } from 'wrangler';
 import type { ImageStorage, R2ListResult } from './interfaces';
 
 export class R2ImageStorage implements ImageStorage {
@@ -21,7 +20,7 @@ export class R2ImageStorage implements ImageStorage {
   async listObjects(prefix = '', limit = 100): Promise<R2ListResult> {
     const result = await this.bucket.list({ prefix, limit });
     return {
-      objects: result.objects.map((o) => ({ key: o.key, size: o.size })),
+      objects: result.objects.map((o: { key: string; size: number }) => ({ key: o.key, size: o.size })),
       truncated: result.truncated,
     };
   }

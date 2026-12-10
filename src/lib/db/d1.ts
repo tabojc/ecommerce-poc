@@ -1,4 +1,3 @@
-import type { D1Database } from 'wrangler';
 import type { Product, Order, OrderItem, ProductRepository, OrderRepository } from './interfaces';
 
 export class D1ProductRepository implements ProductRepository {
@@ -8,7 +7,7 @@ export class D1ProductRepository implements ProductRepository {
     const result = await this.db
       .prepare('SELECT * FROM products WHERE is_active = 1 ORDER BY created_at DESC')
       .all();
-    return result.results as Product[];
+    return result.results as unknown as Product[];
   }
 
   async getById(id: number): Promise<Product | null> {
@@ -16,7 +15,7 @@ export class D1ProductRepository implements ProductRepository {
       .prepare('SELECT * FROM products WHERE id = ? AND is_active = 1')
       .bind(id)
       .first();
-    return result as Product | null;
+    return result as unknown as Product | null;
   }
 
   async getByCategory(category: string): Promise<Product[]> {
@@ -24,7 +23,7 @@ export class D1ProductRepository implements ProductRepository {
       .prepare('SELECT * FROM products WHERE category = ? AND is_active = 1 ORDER BY created_at DESC')
       .bind(category)
       .all();
-    return result.results as Product[];
+    return result.results as unknown as Product[];
   }
 }
 
@@ -59,7 +58,7 @@ export class D1OrderRepository implements OrderRepository {
         data.payment_id ?? null
       )
       .first();
-    return result as Order;
+    return result as unknown as Order;
   }
 
   async getItemsByOrderId(orderId: number): Promise<OrderItem[]> {
@@ -67,6 +66,6 @@ export class D1OrderRepository implements OrderRepository {
       .prepare('SELECT * FROM order_items WHERE order_id = ?')
       .bind(orderId)
       .all();
-    return result.results as OrderItem[];
+    return result.results as unknown as OrderItem[];
   }
 }
