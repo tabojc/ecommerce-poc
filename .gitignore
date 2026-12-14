@@ -31,3 +31,9 @@ pnpm-debug.log*
 
 # wrangler state (local dev only)
 .wrangler/
+
+# playwright (e2e test output)
+test-results/
+playwright-report/
+blob-report/
+playwright/.cache/
