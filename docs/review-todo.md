@@ -23,8 +23,8 @@ Hallazgos verificados por lectura de código y ejecución de checks (build ✅, 
 - [x] **HTML malformado en `shop.astro` y `checkout.astro`.** `</Layout>` sin apertura y
       frontmatter duplicado (`--- ---`).
 - [ ] **Migraciones inconsistentes.** El CHECK de `orders.status` en
-      `migrations/001_initial.sql` rechaza los estados documentados en
-      `migrations/003_restaurant.sql` (`payment_review`, `in_kitchen`, `ready`,
+      `migrations/20261214_001_initial.sql` rechaza los estados documentados en
+      `migrations/20261214_003_restaurant.sql` (`payment_review`, `in_kitchen`, `ready`,
       `out_for_delivery`). Alinear CHECK o validar solo en app layer y documentarlo.
 
 ## P1 — Seguridad y datos

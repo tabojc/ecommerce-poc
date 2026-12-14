@@ -22,7 +22,7 @@
 
 1. **Read 11 reference files:**
    - `AGENTS.md`, `README.md`, `docs/repository-pattern.md`, `docs/pricing.md`, `docs/revenue-plan.md`, `docs/session-summary.md`
-   - `migrations/001_initial.sql`, `src/lib/db/interfaces.ts`, `src/lib/db/d1.ts`, `src/lib/cart.ts`
+   - `migrations/20261214_001_initial.sql`, `src/lib/db/interfaces.ts`, `src/lib/db/d1.ts`, `src/lib/cart.ts`
    - `odd/tasks/layout-tailwind-fix.md`
 
 2. **Verify actual state vs table:**

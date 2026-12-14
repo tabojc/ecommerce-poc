@@ -1,4 +1,4 @@
--- migrations/001_initial.sql
+-- migrations/20261214_001_initial.sql
 
 -- Products catalog
 CREATE TABLE IF NOT EXISTS products (

@@ -75,7 +75,7 @@ npm install
 # Configurar Cloudflare
 npx wrangler d1 create ecommerce-poc
 wrangler r2 create ecommerce-poc-images
-wrangler d1 execute ecommerce-poc --file migrations/001_initial.sql
+wrangler d1 execute ecommerce-poc --file migrations/20261214_001_initial.sql
 
 # Ejecutar
 npm run dev

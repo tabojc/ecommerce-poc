@@ -58,13 +58,13 @@ Astro SSR + @astrojs/cloudflare + D1 (SQLite) + R2 + Tailwind v4 + Vanilla TS + 
 
 ### Gate 1 — Generic Base (T1–T4)
 - T1: Create `src/pages/cart.astro` (nav points to /cart → 404)
-- T2: Real `POST /api/checkout` (validate stock, D1 batch transaction, server-side total, **fields: `payment_method`, `payment_reference`**) + **`migrations/002_checkout_fields.sql`**
+- T2: Real `POST /api/checkout` (validate stock, D1 batch transaction, server-side total, **fields: `payment_method`, `payment_reference`**) + **`migrations/20261214_002_checkout_fields.sql`**
 - T3: Order listing + cancel (`GET /api/orders?email=`, `PATCH /api/orders/:id/cancel` + restore stock)
 - T4: Multi-vertical seed (clothing + restaurant 8–12 dishes, same build)
 - **Verification:** Explicit smoke check matrix (see below) + manual E2E cart→checkout→cancel
 
 ### Gate 2 — Restaurant Layer (T5–T9)
-- T5: Migration `migrations/003_restaurant.sql` (order_type, delivery_zones, order_status_history audit trail)
+- T5: Migration `migrations/20261214_003_restaurant.sql` (order_type, delivery_zones, order_status_history audit trail)
 - T6: Extend OrderRepository (updateStatus + history, listByStatus, transitions.ts)
 - T7: Operator panel `/admin/orders` (auth simple ADMIN_PASSWORD, UI Vanilla TS, review UI estilo banking-reconciliation)
 - T8: API admin (`GET /api/admin/orders`, `PATCH /api/admin/orders/:id/status` + validación transiciones)
@@ -84,7 +84,7 @@ Astro SSR + @astrojs/cloudflare + D1 (SQLite) + R2 + Tailwind v4 + Vanilla TS + 
 |---|----------|----------------|
 | 1 | **Split migraciones**: 002_checkout_fields.sql (Gate 1) / 003_restaurant.sql (Gate 2) | `odd/tasks/restaurant-vertical.md`, `docs/incidents.md` |
 | 2 | **TDD obligatorio**: unit tests en MISMO commit que implementación, no gate separado | `AGENTS.md`, `odd/tasks/restaurant-vertical.md` |
-| 3 | **SQLite CHECK constraint**: validado en capa app (`transitions.ts`), no en DB | `migrations/003_restaurant.sql`, `docs/incidents.md` |
+| 3 | **SQLite CHECK constraint**: validado en capa app (`transitions.ts`), no en DB | `migrations/20261214_003_restaurant.sql`, `docs/incidents.md` |
 | 4 | **Smoke checks explícitos**: tabla ruta×task, no checklist genérico | `odd/tasks/restaurant-vertical.md` |
 
 ## Gate 1 Smoke Check Matrix (Explícito)
@@ -132,9 +132,9 @@ Do not use optional chaining in assignment (`this.shadowRoot?.innerHTML`). Use `
 - src/components/CartDrawer.ts — innerHTML fix
 - src/lib/cart.ts — Nano Stores cart
 - src/lib/db/{interfaces,d1}.ts — repos
-- migrations/001_initial.sql — products/orders/order_items
-- migrations/002_checkout_fields.sql — payment_method, payment_reference (Gate 1)
-- migrations/003_restaurant.sql — restaurant vertical schema (Gate 2)
+- migrations/20261214_001_initial.sql — products/orders/order_items
+- migrations/20261214_002_checkout_fields.sql — payment_method, payment_reference (Gate 1)
+- migrations/20261214_003_restaurant.sql — restaurant vertical schema (Gate 2)
 - AGENTS.md — rules + roadmap + TDD requirement
 - docs/pricing.md — SaaS pricing model
 - docs/revenue-plan.md — plan with Jesús David

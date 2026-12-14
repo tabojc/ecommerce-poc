@@ -1,4 +1,4 @@
--- migrations/003_restaurant.sql
+-- migrations/20261214_003_restaurant.sql
 -- Gate 2: Restaurant vertical extensions
 -- Adds order_type, delivery zones, audit trail, canonical states
 

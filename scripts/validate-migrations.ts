@@ -5,7 +5,7 @@
  * and asserts the expected schema (tables, columns, indexes).
  *
  * Usage: npx tsx scripts/validate-migrations.ts
- * Requires: better-sqlite3 (add to devDeps if needed) or use plain sqlite3 CLI.
+ * Requires: better-sqlite3 (add to devDependencies if needed) or use plain sqlite3 CLI.
  *
  * This script uses the sqlite3 CLI via execa-free shell-free approach is not possible
  * in pure TS without a driver. We fall back to calling sqlite3 CLI from shell.
@@ -19,6 +19,8 @@ import path from 'path';
 
 const ROOT = path.resolve(process.cwd());
 const DB = '/tmp/opencode/validate-migrations.db';
+// Timestamp of today's run (YYYYMMDD_HHMMSS)
+const TIMESTAMP = process.env.RUN_TIMESTAMP || '20261214_000000';
 const EXPECTED = {
   tables: [
     'products',
@@ -56,10 +58,10 @@ function assert(cond: boolean, msg: string): void {
 // Clean slate
 try { fs.unlinkSync(DB); } catch { /* ignore */ }
 
-// Apply migrations in order
-run(`sqlite3 ${DB} < ${ROOT}/migrations/001_initial.sql`);
-run(`sqlite3 ${DB} < ${ROOT}/migrations/002_checkout_fields.sql`);
-run(`sqlite3 ${DB} < ${ROOT}/migrations/003_restaurant.sql`);
+// Apply migrations in order (timestamped names)
+run(`sqlite3 ${DB} < ${ROOT}/migrations/20261214_001_initial.sql`);
+run(`sqlite3 ${DB} < ${ROOT}/migrations/20261214_002_checkout_fields.sql`);
+run(`sqlite3 ${DB} < ${ROOT}/migrations/20261214_003_restaurant.sql`);
 
 // Assert tables exist
 const tables = run(`sqlite3 ${DB} ".tables"`);
@@ -80,9 +82,10 @@ for (const i of EXPECTED.indexes) {
 }
 
 // Assert idempotency guard comment exists (run-once contract)
-const m002 = fs.readFileSync(`${ROOT}/migrations/002_checkout_fields.sql`, 'utf8');
+const m002 = fs.readFileSync(`${ROOT}/migrations/20261214_002_checkout_fields.sql`, 'utf8');
 assert(m002.includes('Run once'), 'migration 002 should document run-once contract');
 
 console.log('✅ All migration validations passed');
 console.log(`   DB: ${DB}`);
 console.log(`   Tables: ${EXPECTED.tables.join(', ')}`);
+console.log(`   Run timestamp: ${TIMESTAMP}`);

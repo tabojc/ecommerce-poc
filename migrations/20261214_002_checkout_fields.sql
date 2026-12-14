@@ -1,4 +1,4 @@
--- migrations/002_checkout_fields.sql
+-- migrations/20261214_002_checkout_fields.sql
 -- Gate 1: Payment fields for checkout (clean schema for T2)
 -- Adds payment_method + payment_reference. Keeps legacy fields for backward compat.
 -- NOTE: Run once (wrangler D1 tracks migrations). Manual re-run on existing DB will fail on ALTER TABLE.

@@ -64,7 +64,7 @@
 
 ---
 
-## 6. DATA SCHEMA (Canonical — `migrations/001_initial.sql`)
+## 6. DATA SCHEMA (Canonical — `migrations/20261214_001_initial.sql`)
 
 ```sql
 products (
@@ -195,7 +195,7 @@ npm run dev (smoke check)        # ✅ /, /shop, /checkout → 200 OK
 | Task | Description | Est. Commits | Tests (Same Commit) |
 |------|-------------|--------------|---------------------|
 | **T1** | `src/pages/cart.astro` — cart page (Nano Stores, edit qty, remove, checkout btn) | 1-2 | `cart.ts`: add/remove/update/clear/persist |
-| **T2** | Real `POST /api/checkout` + `migrations/002_checkout_fields.sql` — validate stock, D1 batch transaction, server-side total, fields `payment_method`/`payment_reference` | 2-3 | `OrderRepository.create`: stock insufficient→409, stock OK→order+items+stock↓, total server-side |
+| **T2** | Real `POST /api/checkout` + `migrations/20261214_002_checkout_fields.sql` — validate stock, D1 batch transaction, server-side total, fields `payment_method`/`payment_reference` | 2-3 | `OrderRepository.create`: stock insufficient→409, stock OK→order+items+stock↓, total server-side |
 | **T3** | Order listing + cancel — `GET /api/orders?email=`, `PATCH /api/orders/:id/cancel` (only pending, restores stock), `/orders.astro` | 2-3 | cancel: only pending, restores stock, order in cancelled with history |
 | **T4** | Multi-vertical seed — `scripts/seed.ts` with clothing (6-8) + restaurant (8-12 dishes: starter/main/drink/dessert) | 1 | (seed verified manually) |
 
@@ -207,7 +207,7 @@ npm run dev (smoke check)        # ✅ /, /shop, /checkout → 200 OK
 
 | Task | Description | Est. Commits | Tests (Same Commit) |
 |------|-------------|--------------|---------------------|
-| **T5** | Migration `migrations/003_restaurant.sql` (restaurant schema + audit trail + zones) | 1-2 | (smoke: schema applies, tables exist) |
+| **T5** | Migration `migrations/20261214_003_restaurant.sql` (restaurant schema + audit trail + zones) | 1-2 | (smoke: schema applies, tables exist) |
 | **T6** | Extend `OrderRepository` (interfaces + d1.ts + `transitions.ts`) | 2-3 | `updateStatus` writes history, `listByStatus`, `transitions.ts` valid/invalid |
 | **T7** | Operator panel `/admin/orders` (ADMIN_PASSWORD auth, Vanilla TS UI, review UI) | 2-3 | (UI tested manually) |
 | **T8** | Admin API (`GET /api/admin/orders`, `PATCH /api/admin/orders/:id/status` + 422 validation) | 1-2 | PATCH `/status`: invalid→422, valid→200+history |
@@ -240,7 +240,7 @@ npm run dev (smoke check)        # ✅ /, /shop, /checkout → 200 OK
 |---|---------------|------------|---------------|
 | **1** | T2 needs `payment_method` but migration in Gate 2 | **Split migrations**: `002_checkout_fields.sql` (Gate 1, applied in T2) + `003_restaurant.sql` (Gate 2, applied in T5) | `odd/tasks/restaurant-vertical.md`, `docs/incidents.md`, migrations/ |
 | **2** | TDD mandatory but tests in Gate 3 | **Unit tests per task (T1–T9)**, T10 becomes **E2E + coverage audit** | `AGENTS.md`, `odd/tasks/restaurant-vertical.md` |
-| **3** | SQLite CHECK constraint can't be ALTERed | **App-layer validation** in `transitions.ts` + unit tests; DB CHECK stays legacy | `migrations/003_restaurant.sql`, `docs/incidents.md` |
+| **3** | SQLite CHECK constraint can't be ALTERed | **App-layer validation** in `transitions.ts` + unit tests; DB CHECK stays legacy | `migrations/20261214_003_restaurant.sql`, `docs/incidents.md` |
 | **4** | Smoke check `/orders` created in T3 but listed as pre-existing | **Explicit route×task smoke matrix** — each route tagged with creating task | `odd/tasks/restaurant-vertical.md`, `docs/session-summary.md` |
 
 ---
@@ -289,7 +289,7 @@ npm install
 # Cloudflare (once)
 npx wrangler d1 create ecommerce-poc
 wrangler r2 create ecommerce-poc-images
-wrangler d1 execute ecommerce-poc --file migrations/001_initial.sql
+wrangler d1 execute ecommerce-poc --file migrations/20261214_001_initial.sql
 
 # Dev (background mode)
 npm run dev          # or: astro dev --background
@@ -316,9 +316,9 @@ npx wrangler deploy
 | `docs/revenue-plan.md` | Joint plan with Jesús David: phases, projections, split 55/45 |
 | `docs/session-summary.md` | Current state, commits, verification, pending, guardrails, smoke matrix |
 | `docs/incidents.md` | CHECK constraint decision, migration split decision |
-| `migrations/001_initial.sql` | Canonical D1 schema (products, orders, order_items) |
-| `migrations/002_checkout_fields.sql` | Payment fields for Gate 1 checkout |
-| `migrations/003_restaurant.sql` | Restaurant vertical schema + audit trail |
+| `migrations/20261214_001_initial.sql` | Canonical D1 schema (products, orders, order_items) |
+| `migrations/20261214_002_checkout_fields.sql` | Payment fields for Gate 1 checkout |
+| `migrations/20261214_003_restaurant.sql` | Restaurant vertical schema + audit trail |
 | `src/lib/db/interfaces.ts` | ProductRepository, OrderRepository contracts |
 | `src/lib/db/d1.ts` | D1 Implementations (raw SQL + prepared statements) |
 | `src/lib/cart.ts` | Cart store (Nano Stores + localStorage) |

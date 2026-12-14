@@ -74,7 +74,7 @@ S2. **Real `POST /api/checkout`** — Receives `{ customer_name, customer_email,
 
 **Confirmed payment fields:** `payment_method` (pago_movil | zelle | cash) + `payment_reference` (required if electronic payment). Map to `orders.payment_method` and `orders.payment_reference` in schema. Do not use `payment_provider` / `payment_id` (old nomenclature in AGENTS.md G4).
 
-**Migration:** `migrations/002_checkout_fields.sql` (created in T2) adds these columns. Legacy `payment_provider`/`payment_id` kept for backward compat.
+**Migration:** `migrations/20261214_002_checkout_fields.sql` (created in T2) adds these columns. Legacy `payment_provider`/`payment_id` kept for backward compat.
 
 S3. **Order listing + cancel** — `GET /api/orders?email=<email>` lists orders by email (no auth MVP). `PATCH /api/orders/:id/cancel` only if `status='pending'` → changes to `cancelled` + restores stock in batch. Minimal UI in `/orders.astro`: table `id, date, total, status, actions`. "Cancel" button only if `pending`.
 
@@ -82,7 +82,7 @@ S4. **Multi-vertical seed** — Script `scripts/seed.ts` or `.sql` that loads: c
 
 ### Gate 2 — Restaurant Layer (Differentiator)
 
-S5. **Extend D1 Schema** (`migrations/003_restaurant.sql`):
+S5. **Extend D1 Schema** (`migrations/20261214_003_restaurant.sql`):
 - `orders`: `order_type` (pickup/delivery), `delivery_address`, `delivery_zone_id`, `delivery_fee`, `notes`
 - `order_status_history`: audit trail (banking-reconciliation pattern) with `order_id`, `from_status`, `to_status`, `note`, `actor` (customer/operator/kitchen/system), `created_at`
 - `delivery_zones`: `id`, `name`, `fee`, `is_active`
@@ -138,7 +138,7 @@ S11. **CI/CD (GitHub Actions)** — `.github/workflows/ci.yml` on PR to `dev` an
 
 S12. **Cloudflare Deploy**:
 - `npx wrangler deploy`
-- Apply `migrations/001_initial.sql` + `migrations/002_checkout_fields.sql` + `migrations/003_restaurant.sql` to production D1
+- Apply `migrations/20261214_001_initial.sql` + `migrations/20261214_002_checkout_fields.sql` + `migrations/20261214_003_restaurant.sql` to production D1
 - Run restaurant seed in production
 - Verify `/api/health` returns correct counts
 - Custom domain + SSL if applicable
@@ -158,11 +158,11 @@ S13. **5-min Demo Script** (`docs/demo-script.md`):
 | ID | S# | Description | Route | Commit | Tests (same commit) |
 |---|---|---|---|---|---|
 | T1 | S1 | Create `src/pages/cart.astro` | inline | — | `cart.ts`: add/remove/update/clear/persist |
-| T2 | S2 | Implement real `POST /api/checkout` + `migrations/002_checkout_fields.sql` | inline | — | `OrderRepository.create`: stock insufficient→409, stock OK→order+items+stock↓, total server-side |
+| T2 | S2 | Implement real `POST /api/checkout` + `migrations/20261214_002_checkout_fields.sql` | inline | — | `OrderRepository.create`: stock insufficient→409, stock OK→order+items+stock↓, total server-side |
 | T3 | S3 | Order listing + cancel (`GET /api/orders`, `PATCH /api/orders/:id/cancel`, `/orders.astro`) | inline | — | cancel: only pending, restores stock, order in cancelled with history |
 | T4 | S4 | Multi-vertical seed (`scripts/seed.ts` + restaurant data) | inline | — | (seed verified manually) |
 | **Gate 1 Verification** | — | `npm run build` + smoke `/,/shop,/cart,/checkout,/orders` 200 + manual E2E cart→checkout→cancel | — | — |
-| T5 | S5 | Migration `migrations/003_restaurant.sql` (restaurant schema + audit trail + zones) | inline | — | (smoke: schema applies, tables exist) |
+| T5 | S5 | Migration `migrations/20261214_003_restaurant.sql` (restaurant schema + audit trail + zones) | inline | — | (smoke: schema applies, tables exist) |
 | T6 | S6 | Extend `OrderRepository` (interfaces + d1.ts + `transitions.ts`) | inline | — | `updateStatus` writes history, `listByStatus`, `transitions.ts` valid/invalid |
 | T7 | S7 | Operator panel `/admin/orders` (UI + Web Components, ADMIN_PASSWORD auth) | inline | — | (UI tested manually) |
 | T8 | S8 | Admin API (`GET /api/admin/orders`, `PATCH /api/admin/orders/:id/status` + 422 validation) | inline | — | PATCH `/status`: invalid→422, valid→200+history |
@@ -263,7 +263,7 @@ npm run build && npm run lint && npm test
 ## Expected Final Deliverables
 
 - `feature/restaurant-vertical` branch with atomic commits per gate
-- `migrations/002_checkout_fields.sql` + `migrations/003_restaurant.sql` applied locally
+- `migrations/20261214_002_checkout_fields.sql` + `migrations/20261214_003_restaurant.sql` applied locally
 - `/cart`, real `/checkout`, `/orders`, `/admin/orders` functional
 - `docs/session-summary.md` updated with actual state + executed commands
 - `docs/demo-script.md` with 5-min script
