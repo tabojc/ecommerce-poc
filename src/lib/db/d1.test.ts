@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { D1ProductRepository, D1OrderRepository } from './d1';
-import { InsufficientStockError } from './interfaces';
+import { InsufficientStockError, OrderNotCancellableError } from './interfaces';
 import { createDbMock } from '../../test/d1-mock';
 
 const productRow = {
@@ -215,6 +215,79 @@ describe('D1OrderRepository', () => {
       ]);
 
       expect(batchCalls.at(-1)?.sql).toContain('SELECT id AS order_id');
+    });
+  });
+
+  describe('listByEmail', () => {
+    it('binds the email and returns orders newest first', async () => {
+      const rows = [{ id: 10, customer_email: 'ana@example.com', status: 'pending', total: 2500 }];
+      const { db, calls } = createDbMock(() => ({ results: rows }));
+      const repo = new D1OrderRepository(db);
+
+      const orders = await repo.listByEmail('ana@example.com');
+
+      expect(calls[0].params).toEqual(['ana@example.com']);
+      expect(calls[0].sql).toContain('customer_email = ?');
+      expect(calls[0].sql).toContain('ORDER BY created_at DESC');
+      expect(orders).toEqual(rows);
+    });
+  });
+
+  describe('cancel', () => {
+    const pendingOrder = { id: 10, status: 'pending', total: 2500 };
+    const items = [
+      { product_id: 1, quantity: 2 },
+      { product_id: 2, quantity: 1 },
+    ];
+
+    it('returns null when the order does not exist', async () => {
+      const { db } = createDbMock((sql) => (sql.includes('FROM orders') ? { first: undefined } : {}));
+      const repo = new D1OrderRepository(db);
+
+      expect(await repo.cancel(999)).toBeNull();
+    });
+
+    it('rejects with OrderNotCancellableError when the order is not pending', async () => {
+      const { db, calls } = createDbMock((sql) =>
+        sql.includes('FROM orders') ? { first: { ...pendingOrder, status: 'paid' } } : {}
+      );
+      const repo = new D1OrderRepository(db);
+
+      const attempt = repo.cancel(10);
+
+      await expect(attempt).rejects.toBeInstanceOf(OrderNotCancellableError);
+      await expect(attempt).rejects.toMatchObject({ orderId: 10, status: 'paid' });
+      expect(calls.every((c) => !c.sql.includes('UPDATE'))).toBe(true);
+    });
+
+    it('restores stock and marks the order cancelled in one batch', async () => {
+      const cancelled = { ...pendingOrder, status: 'cancelled' };
+      const { db, calls } = createDbMock((sql) => {
+        if (sql.includes('FROM order_items')) return { results: items };
+        if (sql.includes('FROM orders')) return { first: pendingOrder, results: [cancelled] };
+        return {};
+      });
+      const repo = new D1OrderRepository(db);
+
+      const result = await repo.cancel(10);
+
+      expect(result).toEqual(cancelled);
+
+      const restocks = calls.filter((c) => c.sql.includes('UPDATE products'));
+      expect(restocks.map((c) => c.params)).toEqual([
+        [10, 1, 10],
+        [10, 2, 10],
+      ]);
+      expect(restocks[0].sql).toContain("o.status = 'pending'");
+
+      const orderUpdate = calls.find((c) => c.sql.includes('UPDATE orders'));
+      expect(orderUpdate?.sql).toContain("status = 'cancelled'");
+      expect(orderUpdate?.sql).toContain("AND status = 'pending'");
+      expect(orderUpdate?.params).toEqual([10]);
+
+      const restockIndex = calls.findIndex((c) => c.sql.includes('UPDATE products'));
+      const updateIndex = calls.findIndex((c) => c.sql.includes('UPDATE orders'));
+      expect(restockIndex).toBeLessThan(updateIndex);
     });
   });
 });

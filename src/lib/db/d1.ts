@@ -1,5 +1,6 @@
 import {
   InsufficientStockError,
+  OrderNotCancellableError,
   type Product,
   type Order,
   type OrderItem,
@@ -147,5 +148,53 @@ export class D1OrderRepository implements OrderRepository {
       throw new Error('Checkout did not return an order summary');
     }
     return summary;
+  }
+
+  async listByEmail(email: string): Promise<Order[]> {
+    const result = await this.db
+      .prepare('SELECT * FROM orders WHERE customer_email = ? ORDER BY created_at DESC')
+      .bind(email)
+      .all();
+    return result.results as unknown as Order[];
+  }
+
+  async cancel(orderId: number): Promise<Order | null> {
+    const order = (await this.db
+      .prepare('SELECT * FROM orders WHERE id = ?')
+      .bind(orderId)
+      .first()) as unknown as Order | null;
+
+    if (!order) return null;
+    if (order.status !== 'pending') {
+      throw new OrderNotCancellableError(orderId, order.status);
+    }
+
+    const items = await this.db
+      .prepare('SELECT product_id, quantity FROM order_items WHERE order_id = ?')
+      .bind(orderId)
+      .all();
+
+    const statements = [
+      // Restock only while the order is still pending, so a concurrent double-cancel cannot restock twice.
+      ...(items.results as unknown as { product_id: number; quantity: number }[]).map((item) =>
+        this.db
+          .prepare(
+            `UPDATE products
+             SET stock = stock + (SELECT oi.quantity FROM order_items oi WHERE oi.order_id = ? AND oi.product_id = products.id)
+             WHERE id = ? AND EXISTS (SELECT 1 FROM orders o WHERE o.id = ? AND o.status = 'pending')`
+          )
+          .bind(orderId, item.product_id, orderId)
+      ),
+      this.db.prepare("UPDATE orders SET status = 'cancelled' WHERE id = ? AND status = 'pending'").bind(orderId),
+      this.db.prepare('SELECT * FROM orders WHERE id = ?').bind(orderId),
+    ];
+
+    const results = await this.db.batch(statements);
+    const last = results[results.length - 1] as unknown as { results?: Order[] };
+    const updated = last.results?.[0];
+    if (!updated || updated.status !== 'cancelled') {
+      throw new OrderNotCancellableError(orderId, updated?.status ?? order.status);
+    }
+    return updated;
   }
 }
