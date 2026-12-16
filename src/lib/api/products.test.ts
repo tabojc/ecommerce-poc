@@ -1,0 +1,100 @@
+import { describe, it, expect, beforeEach } from 'vitest';
+import { createDbMock, type QueryResult } from '../../test/d1-mock';
+import { env } from '../../test/cloudflare-workers';
+
+import { GET as listProducts, POST as createProduct } from '../../pages/api/products/index';
+import { GET as getProduct } from '../../pages/api/products/[id]';
+
+function useDb(handler?: (sql: string, params: unknown[]) => QueryResult) {
+  const mock = createDbMock(handler);
+  env.DB = mock.db;
+  return mock;
+}
+
+beforeEach(() => {
+  useDb();
+});
+
+const productRow = {
+  id: 1,
+  name: 'Remera',
+  description: null,
+  price: 1000,
+  stock: 5,
+  image_url: null,
+  image_r2_key: null,
+  category: 'clothing',
+  is_active: 1,
+  created_at: '2026-12-01 00:00:00',
+  updated_at: '2026-12-01 00:00:00',
+};
+
+describe('GET /api/products', () => {
+  it('returns 200 with the product list', async () => {
+    useDb(() => ({ results: [productRow] }));
+
+    const res = await listProducts();
+
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual({ products: [productRow] });
+  });
+});
+
+describe('GET /api/products/:id', () => {
+  it('returns 400 for a non-numeric id', async () => {
+    useDb();
+
+    const res = await getProduct({ params: { id: 'abc' } });
+
+    expect(res.status).toBe(400);
+  });
+
+  it('returns 404 when the product does not exist', async () => {
+    useDb(() => ({ first: undefined }));
+
+    const res = await getProduct({ params: { id: '999' } });
+
+    expect(res.status).toBe(404);
+  });
+
+  it('returns 200 with the product when it exists', async () => {
+    const { calls } = useDb(() => ({ first: productRow }));
+
+    const res = await getProduct({ params: { id: '1' } });
+
+    expect(calls[0].params).toEqual([1]);
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual({ product: productRow });
+  });
+});
+
+describe('POST /api/products', () => {
+  it('returns 400 when name or price is missing', async () => {
+    useDb();
+
+    const res = await createProduct(
+      new Request('http://localhost/api/products', {
+        method: 'POST',
+        body: JSON.stringify({ name: 'Remera' }),
+      })
+    );
+
+    expect(res.status).toBe(400);
+  });
+
+  it('returns 201 and inserts the product', async () => {
+    const { calls } = useDb(() => ({ first: productRow }));
+
+    const res = await createProduct(
+      new Request('http://localhost/api/products', {
+        method: 'POST',
+        body: JSON.stringify({ name: 'Remera', price: 1000, stock: 5, category: 'clothing' }),
+      })
+    );
+
+    expect(calls[0].sql).toContain('INSERT INTO products');
+    expect(calls[0].params).toEqual(['Remera', null, 1000, 5, null, null, 'clothing']);
+    expect(res.status).toBe(201);
+    expect(await res.json()).toEqual({ status: 'ok', product: productRow });
+  });
+});
