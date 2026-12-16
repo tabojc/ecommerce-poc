@@ -39,13 +39,12 @@ const formattedPrice = new Intl.NumberFormat('es-AR', {
       {product.stock === 0 ? (
         <span class="text-red-500 text-xs font-bold uppercase">Sin stock</span>
       ) : (
-        <button 
-          type="button"
+        <a
+          href={`/product?id=${product.id}`}
           class="bg-brand-600 hover:bg-brand-700 text-white px-3 py-2 rounded-lg text-sm font-medium transition-colors"
-          data-add-to-cart={product.id}
         >
-          Agregar
-        </button>
+          Ver
+        </a>
       )}
     </div>
   </div>

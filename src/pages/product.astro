@@ -36,18 +36,10 @@ const formattedPrice = new Intl.NumberFormat('es-AR', {
         </div>
         <div class="flex items-center gap-4">
           <span class="text-xl font-bold text-brand-600">{formattedPrice}</span>
-          {product.stock > 0 ? (
-            <button
-              type="button"
-              class="bg-brand-600 hover:bg-brand-700 text-white px-6 py-3 rounded-lg font-medium transition-colors"
-              data-add-to-cart={product.id}
-            >
-              Agregar al carrito
-            </button>
-          ) : (
-            <button disabled class="bg-gray-200 text-gray-500 px-6 py-3 rounded-lg font-medium cursor-not-allowed">
+          {product.stock === 0 && (
+            <span class="bg-gray-200 text-gray-500 px-6 py-3 rounded-lg font-medium cursor-not-allowed">
               Sin stock
-            </button>
+            </span>
           )}
         </div>
         <a href="/cart" class="bg-gray-100 hover:bg-gray-200 text-gray-700 px-6 py-3 rounded-lg font-medium transition-colors">
