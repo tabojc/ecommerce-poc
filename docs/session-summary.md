@@ -29,7 +29,9 @@ Astro SSR + @astrojs/cloudflare + D1 (SQLite) + R2 + Tailwind v4 + Vanilla TS + 
 ## Current Verification (re-verified 2026-12-15)
 - `npm run build`: OK (0 errors)
 - `npm run typecheck`: OK (0 errors, 0 warnings)
-- `npm test`: OK (16/16 unit tests, `src/lib/cart.test.ts`)
+- `npm test`: OK (34/34: cart 16, D1 repos 7, API products 11)
+- `npm run test:coverage`: OK (statements 90.32%, branches 78.48%, functions 100%, lines 92.04%; thresholds 80/70/80/80)
+- `npm run test:e2e`: OK (2/2 Playwright)
 - `npm run dev`: OK (200 on /, /shop, /cart, /checkout)
 
 ## Rules (AGENTS.md)

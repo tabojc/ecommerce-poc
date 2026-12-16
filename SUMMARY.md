@@ -164,8 +164,8 @@ interface OrderRepository {
 | **Cart Store** | ✅ Done | `src/lib/cart.ts` — localStorage + custom store, works in drawer/shop (commit `72ac2ae`) |
 | **Tailwind v4 + Layout** | ✅ Done | Build passes, invalid nesting fixed (commits `25aa494`, `6ed00a3`) |
 | **ESLint + Husky + commitlint** | ✅ Done | pre-commit (lint+typecheck+test) + commit-msg (Conventional Commits) — Prettier sin config |
-| **Tests** | ✅ 16 passing | `src/lib/cart.test.ts` (16 tests) — `npm test` passes |
-| **CI/CD** | ✅ Workflow | `.github/workflows/ci.yml` — build+lint+typecheck+test en PR (pendiente primer run en GitHub) |
+| **Tests** | ✅ 34 unit/integration + 2 E2E | Vitest: cart 16, D1 repos 7, API products 11; Playwright 2; coverage enforced (80/70/80/80) |
+| **CI/CD** | ✅ Workflow | `.github/workflows/ci.yml` — build+lint+typecheck+coverage y e2e en PR (pendiente primer run en GitHub) |
 | **ADR + API Docs** | 🔄 Partial | ADRs emerging (docs/repository-pattern.md, docs/incidents.md); API docs pending |
 | **Operator Panel** | ❌ None | Not implemented (Gate 2, T7) |
 | **Kitchen/Delivery States** | ❌ None | Not implemented (Gate 2) |
