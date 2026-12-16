@@ -2,13 +2,11 @@
 import Layout from '../components/Layout.astro';
 import ProductCard from '../components/ProductCard.astro';
 import { D1ProductRepository } from '../lib/db/d1';
-import { getCart } from '../lib/cart';
 import { env } from 'cloudflare:workers';
 import type { Product } from '../lib/db/interfaces';
 
 const repo = new D1ProductRepository(env.DB);
 const products: Product[] = await repo.getAll();
-const cart = getCart();
 ---
 
 <Layout>
@@ -17,7 +15,7 @@ const cart = getCart();
       <h1 class="text-3xl font-bold text-brand-600">Nuestro Catálogo</h1>
       <div class="space-x-4">
         <a href="/" class="text-gray-500 hover:text-gray-700">Inicio</a>
-        <a href="/cart" class="text-gray-500 hover:text-gray-700">Carrito (<span class="text-red-600 font-bold">{cart.length}</span>)</a>
+        <a href="/cart" class="text-gray-500 hover:text-gray-700">Carrito</a>
       </div>
     </div>
 
@@ -25,35 +23,6 @@ const cart = getCart();
       {products.map((product) => (
         <ProductCard product={product} />
       ))}
-    </div>
-
-    <div class="mt-8">
-      <h2 class="text-xl font-bold mb-4">Carrito (<span class="text-red-600">{cart.length}</span>)</h2>
-      <div class="border-t border-gray-200 pt-4">
-        {cart.length === 0 ? (
-          <p class="text-gray-500">Tu carrito está vacío</p>
-        ) : (
-          <div class="space-y-4">
-            {cart.map((item) => (
-              <div class="flex justify-between">
-                <span class="text-gray-700">{item.quantity}x {item.name}</span>
-                <button
-                  class="text-red-600 hover:text-red-700"
-                  data-remove-from-cart={item.productId}
-                >
-                  Eliminar
-                </button>
-              </div>
-            ))}
-            <div class="mt-4">
-              <p class="text-xl font-bold">Total: {cart.length} productos</p>
-              <a href="/checkout" class="inline-block bg-brand-600 text-white px-6 py-3 rounded hover:bg-brand-700 transition-colors">
-                Proceder al Pago
-              </a>
-            </div>
-          </div>
-        )}
-      </div>
     </div>
   </div>
 </Layout>

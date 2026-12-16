@@ -8,7 +8,7 @@ Un Proof of Concept de e-commerce 100% en Cloudflare ($0/mes).
 - **UI:** Tailwind CSS + Vanilla TypeScript + Web Components
 - **Database:** Cloudflare D1 (SQLite)
 - **Storage:** Cloudflare R2 (imágenes de productos)
-- **Cart:** Client-side (`localStorage`) + Nano Stores (sin writes al servidor hasta checkout)
+- **Cart:** Client-side (`localStorage` + custom store en `src/lib/cart.ts`)
 - **TypeScript:** Estricto
 - **ORM:** No (raw SQL con prepared statements)
 - **Arquitectura:** Patrón Repositorio (interfaces + implementaciones)
@@ -38,33 +38,35 @@ src/
 │   ├── storage/
 │   │   ├── interfaces.ts   → Contrato ImageStorage
 │   │   └── r2.ts           → Implementación con R2
-│   └── cart.ts             → Estado del carrito (Nano Stores + localStorage)
+│   ├── cart.ts             → Estado del carrito (localStorage)
+│   └── cart.test.ts        → Tests unitarios del carrito (Vitest)
 ├── pages/
 │   ├── api/
-│   │   └── health.ts       → Health check (D1 + R2)
-│   │   └── products/index.ts  → Listado de productos
-│   └── index.astro
-├── components/             → Web Components (product-card, layout)
-│   ├── ProductCard.astro
-│   ├── Layout.astro
-│   └── CartDrawer.ts
-├── pages/
+│   │   ├── health.ts          → Health check (D1 + R2)
+│   │   └── products/
+│   │       ├── index.ts       → Listado y creación de productos
+│   │       └── [id].ts        → Detalle, actualización y soft delete
+│   ├── index.astro         → Landing
 │   ├── shop.astro          → Página catálogo
-│   ├── product.astro     → Página detalle producto
-│   ├── checkout.astro    → Página checkout
-│   └── cart.astro        → Página carrito (next step)
+│   ├── product.astro       → Página detalle producto
+│   ├── checkout.astro      → Página checkout (UI mock)
+│   └── cart.astro          → Página carrito
+└── components/             → Componentes Astro
+    ├── ProductCard.astro
+    └── Layout.astro
 ```
 
 ## Funcionalidades Planificadas
 
 - [x] Health check endpoint (`/api/health`)
 - [x] Listado de productos (`GET /api/products`)
-- [ ] Detalle de producto (`GET /api/products/:id`)
-- [ ] Carrito client-side (localStorage + Nano Stores)
+- [x] Detalle de producto (`GET /api/products/:id`)
+- [x] Carrito client-side (localStorage)
 - [ ] Checkout endpoint (`POST /api/checkout`)
-- [ ] Páginas SSR (index, shop, product, cart, checkout)
-- [ ] Web Components (product-card, cart-drawer, cart-icon)
-- [ ] Manejo de errores production-safe
+- [x] Páginas SSR (index, shop, product, cart, checkout)
+- [ ] Web Components (product-card, cart-drawer, cart-icon) — product-card y layout listos; cart-drawer sin montar
+- [x] Manejo de errores production-safe en APIs (JSON `{status, message, error?}`)
+```
 
 ## Setup Rápido
 
@@ -74,8 +76,8 @@ npm install
 
 # Configurar Cloudflare
 npx wrangler d1 create ecommerce-poc
-wrangler r2 create ecommerce-poc-images
-wrangler d1 execute ecommerce-poc --file migrations/001_initial.sql
+wrangler r2 bucket create ecommerce-poc-images
+wrangler d1 execute ecommerce-poc --file migrations/20261214_001_initial.sql
 
 # Ejecutar
 npm run dev

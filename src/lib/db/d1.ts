@@ -39,12 +39,14 @@ export class D1OrderRepository implements OrderRepository {
     status?: string;
     payment_provider?: string;
     payment_id?: string;
+    payment_method?: string;      // NEW
+    payment_reference?: string;   // NEW
   }): Promise<Order> {
     const status = data.status ?? 'pending';
     const result = await this.db
       .prepare(
-        `INSERT INTO orders (customer_name, customer_email, customer_phone, shipping_address, total, status, payment_provider, payment_id)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+        `INSERT INTO orders (customer_name, customer_email, customer_phone, shipping_address, total, status, payment_provider, payment_id, payment_method, payment_reference)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
          RETURNING *`
       )
       .bind(
@@ -55,7 +57,9 @@ export class D1OrderRepository implements OrderRepository {
         data.total,
         status,
         data.payment_provider ?? null,
-        data.payment_id ?? null
+        data.payment_id ?? null,
+        data.payment_method ?? null,
+        data.payment_reference ?? null
       )
       .first();
     return result as unknown as Order;
