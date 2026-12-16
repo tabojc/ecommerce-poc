@@ -1,14 +1,5 @@
 ---
 import Layout from '../components/Layout.astro';
-import { getCart } from '../lib/cart';
-
-const cart = getCart();
-const subtotal = cart.reduce((sum, item) => sum + item.price * item.quantity, 0);
-const formattedTotal = new Intl.NumberFormat('es-AR', {
-  style: 'currency',
-  currency: 'ARS',
-  minimumFractionDigits: 2,
-}).format(subtotal / 100);
 ---
 
 <Layout>
@@ -18,7 +9,7 @@ const formattedTotal = new Intl.NumberFormat('es-AR', {
       <div class="space-x-4">
         <a href="/" class="text-gray-500 hover:text-gray-700">Inicio</a>
         <a href="/shop" class="text-gray-500 hover:text-brand-600 font-medium">Catálogo</a>
-        <a href="/cart" class="text-gray-500 hover:text-brand-600 font-medium">Carrito (<span class="text-red-600">{cart.length}</span>)</a>
+        <a href="/cart" class="text-gray-500 hover:text-brand-600 font-medium">Carrito</a>
       </div>
     </div>
 
@@ -55,10 +46,10 @@ const formattedTotal = new Intl.NumberFormat('es-AR', {
         <div class="flex items-center justify-between">
           <div>
             <p class="text-gray-700">Productos</p>
-            <p class="text-gray-500">{cart.length} producto(s)</p>
+            <p class="text-gray-500" id="checkout-items">0 producto(s)</p>
           </div>
           <div class="text-gray-500">Total</div>
-          <div class="text-gray-500 font-bold text-brand-600">{formattedTotal}</div>
+          <div class="text-gray-500 font-bold text-brand-600" id="checkout-total">$ 0,00</div>
         </div>
       </div>
 
@@ -75,6 +66,22 @@ const formattedTotal = new Intl.NumberFormat('es-AR', {
   </div>
 
   <script>
+    import { getCart } from '../lib/cart';
+
+    // The cart lives in localStorage, so it only exists in the browser: render it client-side.
+    const cart = getCart();
+    const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
+    const subtotal = cart.reduce((sum, item) => sum + item.price * item.quantity, 0);
+    const formattedTotal = new Intl.NumberFormat('es-AR', {
+      style: 'currency',
+      currency: 'ARS',
+      minimumFractionDigits: 2,
+    }).format(subtotal / 100);
+
+    document.getElementById('cart-count')!.textContent = String(totalItems);
+    document.getElementById('checkout-items')!.textContent = `${totalItems} producto(s)`;
+    document.getElementById('checkout-total')!.textContent = formattedTotal;
+
     document.getElementById('checkout-button')?.addEventListener('click', () => {
       alert('¡Pago procesado! Tu orden ha sido creada.');
     });
