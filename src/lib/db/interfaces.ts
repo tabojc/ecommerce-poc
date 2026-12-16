@@ -42,6 +42,36 @@ export interface ProductRepository {
   getByCategory(category: string): Promise<Product[]>;
 }
 
+export class InsufficientStockError extends Error {
+  constructor(
+    public readonly productId: number,
+    public readonly available: number,
+  ) {
+    super(`Insufficient stock for product ${productId}: available ${available}`);
+    this.name = 'InsufficientStockError';
+  }
+}
+
+export interface CheckoutItemInput {
+  product_id: number;
+  quantity: number;
+}
+
+export interface CheckoutInput {
+  customer_name: string;
+  customer_email: string;
+  customer_phone?: string;
+  shipping_address?: string;
+  items: CheckoutItemInput[];
+  payment_method: string;
+  payment_reference?: string;
+}
+
+export interface CheckoutResult {
+  order_id: number;
+  total: number;
+}
+
 export interface OrderRepository {
   create(data: {
     customer_name: string;
@@ -56,4 +86,5 @@ export interface OrderRepository {
     payment_reference?: string;   // NEW
   }): Promise<Order>;
   getItemsByOrderId(orderId: number): Promise<OrderItem[]>;
+  checkout(input: CheckoutInput): Promise<CheckoutResult>;
 }

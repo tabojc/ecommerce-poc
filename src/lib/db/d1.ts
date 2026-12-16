@@ -1,4 +1,13 @@
-import type { Product, Order, OrderItem, ProductRepository, OrderRepository } from './interfaces';
+import {
+  InsufficientStockError,
+  type Product,
+  type Order,
+  type OrderItem,
+  type ProductRepository,
+  type OrderRepository,
+  type CheckoutInput,
+  type CheckoutResult,
+} from './interfaces';
 
 export class D1ProductRepository implements ProductRepository {
   constructor(private db: D1Database) {}
@@ -71,5 +80,72 @@ export class D1OrderRepository implements OrderRepository {
       .bind(orderId)
       .all();
     return result.results as unknown as OrderItem[];
+  }
+
+  async checkout(input: CheckoutInput): Promise<CheckoutResult> {
+    // Aggregate duplicate product lines so stock is validated once per product.
+    const quantities = new Map<number, number>();
+    for (const item of input.items) {
+      quantities.set(item.product_id, (quantities.get(item.product_id) ?? 0) + item.quantity);
+    }
+
+    const ids = [...quantities.keys()];
+    const placeholders = ids.map(() => '?').join(', ');
+    const rows = await this.db
+      .prepare(`SELECT id, price, stock FROM products WHERE id IN (${placeholders}) AND is_active = 1`)
+      .bind(...ids)
+      .all();
+
+    const products = new Map(
+      (rows.results as unknown as { id: number; price: number; stock: number }[]).map((p) => [p.id, p]),
+    );
+
+    let total = 0;
+    const lines = [...quantities.entries()].map(([productId, quantity]) => {
+      const product = products.get(productId);
+      if (!product || product.stock < quantity) {
+        throw new InsufficientStockError(productId, product?.stock ?? 0);
+      }
+      total += product.price * quantity;
+      return { product_id: productId, quantity, price: product.price };
+    });
+
+    const statements = [
+      this.db
+        .prepare(
+          `INSERT INTO orders (customer_name, customer_email, customer_phone, shipping_address, total, status, payment_method, payment_reference)
+           VALUES (?, ?, ?, ?, ?, 'pending', ?, ?)`
+        )
+        .bind(
+          input.customer_name,
+          input.customer_email,
+          input.customer_phone ?? null,
+          input.shipping_address ?? null,
+          total,
+          input.payment_method,
+          input.payment_reference ?? null
+        ),
+      ...lines.map((line) =>
+        this.db
+          .prepare(
+            `INSERT INTO order_items (order_id, product_id, quantity, price)
+             SELECT id, ?, ?, ? FROM orders WHERE id = (SELECT MAX(id) FROM orders)`
+          )
+          .bind(line.product_id, line.quantity, line.price)
+      ),
+      ...lines.map((line) =>
+        this.db.prepare('UPDATE products SET stock = stock - ? WHERE id = ?').bind(line.quantity, line.product_id)
+      ),
+      this.db.prepare('SELECT id AS order_id, total FROM orders WHERE id = (SELECT MAX(id) FROM orders)'),
+    ];
+
+    // One D1 batch = one transaction: order + items + stock all commit or none do.
+    const results = await this.db.batch(statements);
+    const last = results[results.length - 1] as unknown as { results?: CheckoutResult[] };
+    const summary = last.results?.[0];
+    if (!summary) {
+      throw new Error('Checkout did not return an order summary');
+    }
+    return summary;
   }
 }
