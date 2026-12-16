@@ -1,162 +1,91 @@
 import { env } from 'cloudflare:workers';
 import { D1ProductRepository } from '../../../lib/db/d1';
+import { jsonResponse, requireProductWriteAuth } from '../../../lib/auth';
 
 export async function GET({ params }: { params: { id: string } }) {
   try {
     const id = Number(params.id);
     if (Number.isNaN(id)) {
-      return new Response(
-        JSON.stringify({ status: 'error', message: 'Invalid product id' }),
-        { status: 400, headers: { 'Content-Type': 'application/json' } }
-      );
+      return jsonResponse({ status: 'error', message: 'Invalid product id' }, 400);
     }
 
     const repo = new D1ProductRepository(env.DB);
     const product = await repo.getById(id);
 
     if (!product) {
-      return new Response(
-        JSON.stringify({ status: 'error', message: 'Product not found' }),
-        { status: 404, headers: { 'Content-Type': 'application/json' } }
-      );
+      return jsonResponse({ status: 'error', message: 'Product not found' }, 404);
     }
 
-    return new Response(
-      JSON.stringify({ product }),
-      { status: 200, headers: { 'Content-Type': 'application/json' } }
-    );
+    return jsonResponse({ product }, 200);
   } catch (error) {
-    return new Response(
-      JSON.stringify({
-        status: 'error',
-        message: 'Failed to fetch product',
-        error: error instanceof Error ? error.message : 'Unknown error',
-      }),
-      { status: 500, headers: { 'Content-Type': 'application/json' } }
-    );
+    return jsonResponse({ status: 'error', message: 'Failed to fetch product' }, 500);
   }
 }
 
 export async function PUT({ params, request }: { params: { id: string }; request: Request }) {
+  // Auth check for product update
+  const authError = requireProductWriteAuth(request);
+  if (authError) return authError;
+
   try {
     const id = Number(params.id);
     if (Number.isNaN(id)) {
-      return new Response(
-        JSON.stringify({ status: 'error', message: 'Invalid product id' }),
-        { status: 400, headers: { 'Content-Type': 'application/json' } }
-      );
+      return jsonResponse({ status: 'error', message: 'Invalid product id' }, 400);
     }
 
     const body = await request.json() as {
       name?: string;
-      description?: string;
+      description?: string | null;
       price?: number;
       stock?: number;
-      image_url?: string;
-      image_r2_key?: string;
-      category?: string;
+      image_url?: string | null;
+      image_r2_key?: string | null;
+      category?: string | null;
       is_active?: number;
     };
 
-    const existing = await env.DB
-      .prepare('SELECT * FROM products WHERE id = ?')
-      .bind(id)
-      .first();
+    const repo = new D1ProductRepository(env.DB);
+    const product = await repo.update(id, {
+      name: body.name,
+      description: body.description,
+      price: body.price,
+      stock: body.stock,
+      image_url: body.image_url,
+      image_r2_key: body.image_r2_key,
+      category: body.category,
+      is_active: body.is_active,
+    });
 
-    if (!existing) {
-      return new Response(
-        JSON.stringify({ status: 'error', message: 'Product not found' }),
-        { status: 404, headers: { 'Content-Type': 'application/json' } }
-      );
+    if (!product) {
+      return jsonResponse({ status: 'error', message: 'Product not found' }, 404);
     }
 
-    await env.DB
-      .prepare(
-        `UPDATE products SET
-          name = ?,
-          description = ?,
-          price = ?,
-          stock = ?,
-          image_url = ?,
-          image_r2_key = ?,
-          category = ?,
-          is_active = ?
-        WHERE id = ?`
-      )
-      .bind(
-        body.name ?? existing.name,
-        body.description ?? existing.description,
-        body.price ?? existing.price,
-        body.stock ?? existing.stock,
-        body.image_url ?? existing.image_url,
-        body.image_r2_key ?? existing.image_r2_key,
-        body.category ?? existing.category,
-        body.is_active ?? existing.is_active,
-        id
-      )
-      .run();
-
-    const updated = await env.DB
-      .prepare('SELECT * FROM products WHERE id = ?')
-      .bind(id)
-      .first();
-
-    return new Response(
-      JSON.stringify({ status: 'ok', product: updated }),
-      { status: 200, headers: { 'Content-Type': 'application/json' } }
-    );
+    return jsonResponse({ status: 'ok', product }, 200);
   } catch (error) {
-    return new Response(
-      JSON.stringify({
-        status: 'error',
-        message: 'Failed to update product',
-        error: error instanceof Error ? error.message : 'Unknown error',
-      }),
-      { status: 500, headers: { 'Content-Type': 'application/json' } }
-    );
+    return jsonResponse({ status: 'error', message: 'Failed to update product' }, 500);
   }
 }
 
-export async function DELETE({ params }: { params: { id: string } }) {
+export async function DELETE({ params, request }: { params: { id: string }; request: Request }) {
+  // Auth check for product deletion
+  const authError = requireProductWriteAuth(request);
+  if (authError) return authError;
+
   try {
     const id = Number(params.id);
     if (Number.isNaN(id)) {
-      return new Response(
-        JSON.stringify({ status: 'error', message: 'Invalid product id' }),
-        { status: 400, headers: { 'Content-Type': 'application/json' } }
-      );
+      return jsonResponse({ status: 'error', message: 'Invalid product id' }, 400);
     }
 
-    const existing = await env.DB
-      .prepare('SELECT * FROM products WHERE id = ?')
-      .bind(id)
-      .first();
+    const repo = new D1ProductRepository(env.DB);
+    const product = await repo.delete(id);
 
-    if (!existing) {
-      return new Response(
-        JSON.stringify({ status: 'error', message: 'Product not found' }),
-        { status: 404, headers: { 'Content-Type': 'application/json' } }
-      );
+    if (!product) {
+      return jsonResponse({ status: 'error', message: 'Product not found' }, 404);
     }
 
-    // Soft delete: keep order history integrity
-    await env.DB
-      .prepare('UPDATE products SET is_active = 0 WHERE id = ?')
-      .bind(id)
-      .run();
-
-    return new Response(
-      JSON.stringify({ status: 'ok', message: 'Product deactivated' }),
-      { status: 200, headers: { 'Content-Type': 'application/json' } }
-    );
+    return jsonResponse({ status: 'ok', message: 'Product deactivated' }, 200);
   } catch (error) {
-    return new Response(
-      JSON.stringify({
-        status: 'error',
-        message: 'Failed to delete product',
-        error: error instanceof Error ? error.message : 'Unknown error',
-      }),
-      { status: 500, headers: { 'Content-Type': 'application/json' } }
-    );
+    return jsonResponse({ status: 'error', message: 'Failed to delete product' }, 500);
   }
 }

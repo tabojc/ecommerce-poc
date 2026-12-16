@@ -40,6 +40,27 @@ export interface ProductRepository {
   getAll(): Promise<Product[]>;
   getById(id: number): Promise<Product | null>;
   getByCategory(category: string): Promise<Product[]>;
+  create(data: {
+    name: string;
+    description?: string | null;
+    price: number;
+    stock?: number;
+    image_url?: string | null;
+    image_r2_key?: string | null;
+    category?: string | null;
+  }): Promise<Product>;
+  update(id: number, data: {
+    name?: string;
+    description?: string | null;
+    price?: number;
+    stock?: number;
+    image_url?: string | null;
+    image_r2_key?: string | null;
+    category?: string | null;
+    is_active?: number;
+  }): Promise<Product | null>;
+  /** Soft delete: sets is_active = 0. Returns null when not found. */
+  delete(id: number): Promise<Product | null>;
 }
 
 export class InsufficientStockError extends Error {
@@ -82,6 +103,16 @@ export interface CheckoutResult {
   total: number;
 }
 
+export interface OrderStatusHistory {
+  id: number;
+  order_id: number;
+  from_status: string | null;
+  to_status: string;
+  note: string | null;
+  actor: 'customer' | 'operator' | 'kitchen' | 'system';
+  created_at: string;
+}
+
 export interface OrderRepository {
   create(data: {
     customer_name: string;
@@ -100,4 +131,12 @@ export interface OrderRepository {
   listByEmail(email: string): Promise<Order[]>;
   /** Returns null when the order does not exist. Throws OrderNotCancellableError when it is not pending. */
   cancel(orderId: number): Promise<Order | null>;
+  /** Updates order status with audit trail. Returns null when the order does not exist. */
+  updateStatus(orderId: number, toStatus: string, actor: string, note?: string): Promise<Order | null>;
+  /** Returns the status history for an order, newest first. */
+  getStatusHistory(orderId: number): Promise<OrderStatusHistory[]>;
+  /** Returns orders filtered by status, newest first. */
+  listByStatus(status: string): Promise<Order[]>;
+  /** Returns the current status of an order, or null if not found. */
+  getOrderStatus(orderId: number): Promise<string | null>;
 }

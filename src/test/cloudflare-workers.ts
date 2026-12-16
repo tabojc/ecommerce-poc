@@ -4,4 +4,6 @@
  */
 export const env = {
   DB: undefined as unknown as D1Database,
+  ADMIN_PASSWORD: 'test-secret',
+  PRODUCT_WRITE_PASSWORD: 'test-secret',
 };

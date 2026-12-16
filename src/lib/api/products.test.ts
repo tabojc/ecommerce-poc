@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach } from 'vitest';
+import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { createDbMock, type QueryResult } from '../../test/d1-mock';
 import { env } from '../../test/cloudflare-workers';
 
@@ -11,9 +11,16 @@ function useDb(handler?: (sql: string, params: unknown[]) => QueryResult) {
   return mock;
 }
 
-beforeEach(() => {
-  useDb();
-});
+function makeRequest(overrides: { method?: string; body?: unknown; headers?: Record<string, string> } = {}) {
+  return new Request('http://localhost/api/products', {
+    method: overrides.method || 'GET',
+    body: overrides.body ? JSON.stringify(overrides.body) : undefined,
+    headers: {
+      'Content-Type': 'application/json',
+      ...overrides.headers,
+    },
+  });
+}
 
 const productRow = {
   id: 1,
@@ -30,6 +37,10 @@ const productRow = {
 };
 
 describe('GET /api/products', () => {
+  beforeEach(() => {
+    useDb();
+  });
+
   it('returns 200 with the product list', async () => {
     useDb(() => ({ results: [productRow] }));
 
@@ -41,9 +52,11 @@ describe('GET /api/products', () => {
 });
 
 describe('GET /api/products/:id', () => {
-  it('returns 400 for a non-numeric id', async () => {
+  beforeEach(() => {
     useDb();
+  });
 
+  it('returns 400 for a non-numeric id', async () => {
     const res = await getProduct({ params: { id: 'abc' } });
 
     expect(res.status).toBe(400);
@@ -69,10 +82,24 @@ describe('GET /api/products/:id', () => {
 });
 
 describe('PUT /api/products/:id', () => {
-  it('returns 400 for a non-numeric id', async () => {
+  beforeEach(() => {
     useDb();
+  });
 
-    const res = await updateProduct({ params: { id: 'abc' }, request: new Request('http://localhost/api/products/abc', { method: 'PUT', body: '{}' }) });
+  it('returns 401 without Authorization header', async () => {
+    const res = await updateProduct({
+      params: { id: '1' },
+      request: makeRequest({ method: 'PUT', body: { name: 'X' } }),
+    });
+
+    expect(res.status).toBe(401);
+  });
+
+  it('returns 400 for a non-numeric id', async () => {
+    const res = await updateProduct({
+      params: { id: 'abc' },
+      request: makeRequest({ method: 'PUT', body: { name: 'X' }, headers: { Authorization: 'Bearer test-secret' } }),
+    });
 
     expect(res.status).toBe(400);
   });
@@ -80,7 +107,10 @@ describe('PUT /api/products/:id', () => {
   it('returns 404 when the product does not exist', async () => {
     useDb(() => ({ first: undefined }));
 
-    const res = await updateProduct({ params: { id: '999' }, request: new Request('http://localhost/api/products/999', { method: 'PUT', body: JSON.stringify({ name: 'X' }) }) });
+    const res = await updateProduct({
+      params: { id: '999' },
+      request: makeRequest({ method: 'PUT', body: { name: 'X' }, headers: { Authorization: 'Bearer test-secret' } }),
+    });
 
     expect(res.status).toBe(404);
   });
@@ -92,7 +122,7 @@ describe('PUT /api/products/:id', () => {
 
     const res = await updateProduct({
       params: { id: '1' },
-      request: new Request('http://localhost/api/products/1', { method: 'PUT', body: JSON.stringify({ name: 'Remera nueva' }) }),
+      request: makeRequest({ method: 'PUT', body: { name: 'Remera nueva' }, headers: { Authorization: 'Bearer test-secret' } }),
     });
 
     const update = calls.find((c) => c.sql.includes('UPDATE products'));
@@ -113,10 +143,26 @@ describe('PUT /api/products/:id', () => {
 });
 
 describe('DELETE /api/products/:id', () => {
+  beforeEach(() => {
+    useDb();
+  });
+
+  it('returns 401 without Authorization header', async () => {
+    const res = await deleteProduct({
+      params: { id: '1' },
+      request: makeRequest({ method: 'DELETE' }),
+    });
+
+    expect(res.status).toBe(401);
+  });
+
   it('returns 404 when the product does not exist', async () => {
     useDb(() => ({ first: undefined }));
 
-    const res = await deleteProduct({ params: { id: '999' } });
+    const res = await deleteProduct({
+      params: { id: '999' },
+      request: makeRequest({ method: 'DELETE', headers: { Authorization: 'Bearer test-secret' } }),
+    });
 
     expect(res.status).toBe(404);
   });
@@ -124,7 +170,10 @@ describe('DELETE /api/products/:id', () => {
   it('soft deletes the product (is_active = 0) and returns 200', async () => {
     const { calls } = useDb(() => ({ first: productRow }));
 
-    const res = await deleteProduct({ params: { id: '1' } });
+    const res = await deleteProduct({
+      params: { id: '1' },
+      request: makeRequest({ method: 'DELETE', headers: { Authorization: 'Bearer test-secret' } }),
+    });
 
     const update = calls.find((c) => c.sql.includes('UPDATE products'));
     expect(update?.sql).toContain('is_active = 0');
@@ -135,14 +184,21 @@ describe('DELETE /api/products/:id', () => {
 });
 
 describe('POST /api/products', () => {
-  it('returns 400 when name or price is missing', async () => {
+  beforeEach(() => {
     useDb();
+  });
 
+  it('returns 401 without Authorization header', async () => {
     const res = await createProduct(
-      new Request('http://localhost/api/products', {
-        method: 'POST',
-        body: JSON.stringify({ name: 'Remera' }),
-      })
+      makeRequest({ method: 'POST', body: { name: 'Remera', price: 1000 } }),
+    );
+
+    expect(res.status).toBe(401);
+  });
+
+  it('returns 400 when name or price is missing', async () => {
+    const res = await createProduct(
+      makeRequest({ method: 'POST', body: { name: 'Remera' }, headers: { Authorization: 'Bearer test-secret' } }),
     );
 
     expect(res.status).toBe(400);
@@ -152,10 +208,7 @@ describe('POST /api/products', () => {
     const { calls } = useDb(() => ({ first: productRow }));
 
     const res = await createProduct(
-      new Request('http://localhost/api/products', {
-        method: 'POST',
-        body: JSON.stringify({ name: 'Remera', price: 1000, stock: 5, category: 'clothing' }),
-      })
+      makeRequest({ method: 'POST', body: { name: 'Remera', price: 1000, stock: 5, category: 'clothing' }, headers: { Authorization: 'Bearer test-secret' } }),
     );
 
     expect(calls[0].sql).toContain('INSERT INTO products');
