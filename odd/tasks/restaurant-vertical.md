@@ -158,7 +158,7 @@ S13. **5-min Demo Script** (`docs/demo-script.md`):
 | ID | S# | Description | Route | Commit | Tests (same commit) |
 |---|---|---|---|---|---|
 | T1 | S1 | Create `src/pages/cart.astro` | inline | — | `cart.ts`: add/remove/update/clear/persist |
-| T2 | S2 | Implement real `POST /api/checkout` + `migrations/20261214_002_checkout_fields.sql` | inline | — | `OrderRepository.create`: stock insufficient→409, stock OK→order+items+stock↓, total server-side |
+| T2 | S2 | Implement real `POST /api/checkout` + `migrations/20261214_002_checkout_fields.sql` | inline | RED→GREEN (uncommitted) | `OrderRepository.create`: stock insufficient→409, stock OK→order+items+stock↓, total server-side — ✅ observed |
 | T3 | S3 | Order listing + cancel (`GET /api/orders`, `PATCH /api/orders/:id/cancel`, `/orders.astro`) | inline | — | cancel: only pending, restores stock, order in cancelled with history |
 | T4 | S4 | Multi-vertical seed (`scripts/seed.ts` + restaurant data) | inline | — | (seed verified manually) |
 | **Gate 1 Verification** | — | `npm run build` + smoke `/,/shop,/cart,/checkout,/orders` 200 + manual E2E cart→checkout→cancel | — | — |
@@ -186,6 +186,8 @@ L3. [2026-12-07] **Inconsistencies resolved**: (1) Split migrations 002_checkout
 
 L4. [2026-12-07] **Human OK received** — proceeding to T1.
 
+L5. [2026-12-15] **T2 completed (uncommitted)**: real `POST /api/checkout` (`src/pages/api/checkout.ts`) + checkout SSR fix (`checkout.astro` now renders cart summary client-side). RED observed first: `repo.checkout is not a function` (4 tests) and e2e `#checkout-items` not found. GREEN: `npm test` 48/48 (4 files), `npm run lint` clean, `npm run typecheck` 0 errors (4 hints), `npm run build` OK, `npm run test:e2e` 3/3. New files: `src/pages/api/checkout.ts`, `src/lib/api/checkout.test.ts`, `e2e/checkout.spec.ts`; `src/test/d1-mock.ts` gained `batch` support. Stock validation + server-side total + one D1 batch transaction (order, items, stock) in `D1OrderRepository.checkout`. Checkout form UI (customer fields) remains T9; the checkout button is still the mock alert.
+
 ---
 
 ## Reported Discrepancies (filled after verification)
@@ -193,7 +195,7 @@ L4. [2026-12-07] **Human OK received** — proceeding to T1.
 | File/Component | Expected (prompt) | Actual (repo) | Action |
 |---|---|---|---|
 | `/cart` | ❌ 404 | ✅ Exists (200 OK, tested) | T1 completed |
-| `POST /api/checkout` | ⏳ Pending | ⏳ Pending | T2 implements |
+| `POST /api/checkout` | ⏳ Pending | ✅ Implemented (201/409, batch transaction) | T2 completed |
 | `payment_method`/`payment_reference` | Required by T2 | Missing (legacy `payment_provider`/`payment_id` only) | T2 + migration 002_checkout_fields.sql |
 | `orders.status` CHECK | Supports new states | Legacy only ('pending','paid','shipped','delivered','cancelled') | 003_restaurant.sql documents app-layer validation |
 

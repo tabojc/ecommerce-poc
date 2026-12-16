@@ -43,6 +43,7 @@ src/
 ├── pages/
 │   ├── api/
 │   │   ├── health.ts          → Health check (D1 + R2)
+│   │   ├── checkout.ts        → POST /api/checkout (orden + items + stock en un batch D1)
 │   │   └── products/
 │   │       ├── index.ts       → Listado y creación de productos
 │   │       └── [id].ts        → Detalle, actualización y soft delete
@@ -62,7 +63,7 @@ src/
 - [x] Listado de productos (`GET /api/products`)
 - [x] Detalle de producto (`GET /api/products/:id`)
 - [x] Carrito client-side (localStorage)
-- [ ] Checkout endpoint (`POST /api/checkout`)
+- [x] Checkout endpoint (`POST /api/checkout`) — valida stock, batch D1, total server-side, 409 `{product_id, available}`
 - [x] Páginas SSR (index, shop, product, cart, checkout)
 - [ ] Web Components (product-card, cart-drawer, cart-icon) — product-card y layout listos; cart-drawer sin montar
 - [x] Manejo de errores production-safe en APIs (JSON `{status, message, error?}`)
