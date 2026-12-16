@@ -42,12 +42,10 @@ Hallazgos verificados por lectura de código y ejecución de checks (build ✅, 
 
 - [x] **Scripts faltantes en `package.json`**: `test`, `lint`, `typecheck`.
 - [x] **ESLint no corre**: migrar `.eslintrc.cjs` a `eslint.config.*` (flat config, ESLint 10).
-- [ ] **Husky sin hooks**: no existe `.husky/`; agregar `pre-commit`/`commit-msg` si se quiere
-      el gate de `AGENTS.md`.
+- [x] **Husky sin hooks**: configurados `pre-commit` (lint+typecheck+test) y `commit-msg` (commitlint).
 - [x] **Instalar `@astrojs/check`** para `astro check` (validación de tipos).
-- [ ] **`CartDrawer.ts`**: no está registrado en ninguna página, `remove()` es TODO vacío,
-      leak de listener en `disconnectedCallback` y re-registro en cada `render()`.
-- [ ] **`shop.astro:6`**: `fetch` interno sin manejo de error si `/api/products` falla.
+- [x] **`CartDrawer.ts`**: eliminado (código muerto — no estaba montado en ninguna página). Pendiente: add-to-cart real en T2.
+- [x] **`shop.astro:6`**: resuelto — la página ya no usa `fetch` interno, lee del repositorio D1 directamente.
 - [ ] **`wrangler.jsonc`**: `database_id` sigue en placeholder `REPLACE_WITH_D1_DATABASE_ID`.
 - [ ] **Cobertura de tests**: solo `cart.ts`; agregar tests de repositorios (D1 mockeado),
       handlers de API y transiciones de estado.

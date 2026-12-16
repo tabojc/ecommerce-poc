@@ -41,11 +41,11 @@
 | **UI** | Tailwind CSS v4 + Vanilla TS + Web Components | No React/Vue — zero runtime overhead |
 | **Database** | Cloudflare D1 (SQLite) | 5 GB free tier, raw SQL + prepared statements |
 | **Storage** | Cloudflare R2 (images) | 10 GB free tier, S3-compatible |
-| **Cart** | Client-side: Nano Stores + localStorage | No server writes until checkout |
+| **Cart** | Client-side: localStorage + custom store | No server writes until checkout |
 | **ORM** | **None** — Repository Pattern (interfaces + D1 implementations) | Testable, swappable backend |
 | **TypeScript** | Strict (`type": "module"`) | Node ≥22.23.4 |
-| **Lint/Format** | ESLint + Prettier + Husky (pre-commit) | ✅ Configured (commit `9fc02af`) |
-| **Tests** | Vitest (planned) | ⏳ Pending — unit tests per task (TDD), E2E in Gate 3 |
+| **Lint/Format** | ESLint + Husky (pre-commit) + commitlint | ✅ Hooks activos (lint+typecheck+test, Conventional Commits); Prettier instalado sin config |
+| **Tests** | Vitest (configured, 16 tests) | ✅ 16 tests passing (cart.test.ts) — TDD required per task |
 | **CI/CD** | GitHub Actions (planned) | ⏳ Pending — build+lint+typecheck+test on PR |
 
 ---
@@ -58,7 +58,7 @@
 | **Multi-tenant by Design** | Single instance, isolation via `tenant_id` / schemas (future). No hard-coded client-specific coupling. |
 | **Landing-first Priority** | Engage stakeholder first with `/` (hero + demo + SaaS pitch) before deep flows. |
 | **Production-safe Error Handling** | No stack trace leaks to user. Consistent JSON responses `{status, message, error?}`. |
-| **Client-side Cart Until Checkout** | Nano Stores + localStorage → `POST /api/checkout` persists order + validates stock. |
+| **Client-side Cart Until Checkout** | localStorage + store propio → `POST /api/checkout` persists order + validates stock. |
 | **Soft Delete + Status Enum** | `is_active = 0` on products; orders: `pending | paid | shipped | delivered | cancelled`. Cancel only in `pending`. |
 | **Real Health Check** | `/api/health` verifies D1 + R2 connectivity + counts. |
 
@@ -150,26 +150,26 @@ interface OrderRepository {
 
 ---
 
-## 8. ACTUAL STATE TODAY (Branch `dev`, commit `9fc02af` — VERIFIED 2026-12-07)
+## 8. ACTUAL STATE TODAY (Branch `dev`, commit `646f0d5` — re-verified 2026-12-15)
 
 | Component | Status | Evidence |
 |-----------|--------|----------|
 | **Landing (`/`)** | ✅ Done | 5 sections — `npm run build` ✅ + `npm run dev` → **200 OK** |
 | **Catalog (`/shop`)** | ✅ Done | `GET /api/products` → grid — **200 OK** |
 | **Checkout (`/checkout`)** | 🔄 UI mock | Cart summary + fake payment form — **200 OK** (no persistence) |
-| **Cart (`/cart`)** | ❌ **404** | Page doesn't exist (nav points to `/cart`) — **CONFIRMED** |
+| **Cart (`/cart`)** | ✅ Done | `src/pages/cart.astro` exists, serves 200 OK; localStorage cart store works in drawer/shop (commit `72ac2ae`) |
 | **API Products** | ✅ Done | `GET /api/products` + `POST /api/products` (full CRUD) |
 | **API Health** | ✅ Done | Verifies D1 + R2 → `{productsCount, r2ObjectsCount, timestamp}` |
 | **API Checkout** | ⏳ Pending | `POST /api/checkout` — not implemented |
-| **Cart Store (Nano Stores)** | ✅ Fixed | `src/lib/cart.ts` — works in drawer/shop (commit `72ac2ae`) |
+| **Cart Store** | ✅ Done | `src/lib/cart.ts` — localStorage + custom store, works in drawer/shop (commit `72ac2ae`) |
 | **Tailwind v4 + Layout** | ✅ Done | Build passes, invalid nesting fixed (commits `25aa494`, `6ed00a3`) |
-| **ESLint + Prettier + Husky** | ✅ Done | Pre-commit hook active — prevents `this.shadowRoot?.innerHTML = ...` |
-| **Tests** | ❌ None | No suite — TDD: unit tests per task (T1–T9), E2E in Gate 3 |
-| **CI/CD** | ❌ None | Quick win #3: GitHub Actions build+lint+typecheck+test on PR |
-| **ADR + API Docs** | ❌ None | Quick win #4: document decisions (Cloudflare, Repository, white-label) |
+| **ESLint + Husky + commitlint** | ✅ Done | pre-commit (lint+typecheck+test) + commit-msg (Conventional Commits) — Prettier sin config |
+| **Tests** | ✅ 16 passing | `src/lib/cart.test.ts` (16 tests) — `npm test` passes |
+| **CI/CD** | ✅ Workflow | `.github/workflows/ci.yml` — build+lint+typecheck+test en PR (pendiente primer run en GitHub) |
+| **ADR + API Docs** | 🔄 Partial | ADRs emerging (docs/repository-pattern.md, docs/incidents.md); API docs pending |
 | **Operator Panel** | ❌ None | Not implemented (Gate 2, T7) |
 | **Kitchen/Delivery States** | ❌ None | Not implemented (Gate 2) |
-| **Payment Fields** | ❌ Legacy only | Schema has `payment_provider`/`payment_id` — **002_checkout_fields.sql adds `payment_method`/`payment_reference` in Gate 1** |
+| **Payment Fields** | ⏳ Gate 1 adds `payment_method`/`payment_reference` (legacy fields kept) | Schema has legacy `payment_provider`/`payment_id`; migration `002_checkout_fields.sql` adds new fields; implementation needs updates |
 
 ---
 
@@ -178,13 +178,13 @@ interface OrderRepository {
 ```bash
 npm run build                    # ✅ 0 errors (2.5s)
 npm run dev (smoke check)        # ✅ /, /shop, /checkout → 200 OK
-                                  # ❌ /cart → 404 (page missing)
+                                  # ✅ /cart → 200 OK (page exists, cart store works in drawer/shop)
 ```
 
 **Confirmed Discrepancies vs. Prior Documentation:**
-1. `/cart` returns **404** — nav points to missing page
-2. Schema `orders` uses legacy `payment_provider`/`payment_id` — **002_checkout_fields.sql adds `payment_method`/`payment_reference` in Gate 1**
-3. No tests, CI/CD, operator panel, kitchen/delivery states exist
+1. `/cart` was previously reported as 404 — but `src/pages/cart.astro` exists and serves 200 OK (verified via dev server)
+2. Schema `orders` uses legacy `payment_provider`/`payment_id` — **002_checkout_fields.sql adds `payment_method`/`payment_reference` in Gate 1** (implementation not yet updated)
+3. Tests now exist (16 in `src/lib/cart.test.ts`) — CI/CD, operator panel, kitchen/delivery states still pending
 
 ---
 
@@ -194,7 +194,7 @@ npm run dev (smoke check)        # ✅ /, /shop, /checkout → 200 OK
 
 | Task | Description | Est. Commits | Tests (Same Commit) |
 |------|-------------|--------------|---------------------|
-| **T1** | `src/pages/cart.astro` — cart page (Nano Stores, edit qty, remove, checkout btn) | 1-2 | `cart.ts`: add/remove/update/clear/persist |
+| **T1** | `src/pages/cart.astro` — cart page (edit qty, remove, checkout btn) | 1-2 | `cart.ts`: add/remove/update/clear/persist |
 | **T2** | Real `POST /api/checkout` + `migrations/20261214_002_checkout_fields.sql` — validate stock, D1 batch transaction, server-side total, fields `payment_method`/`payment_reference` | 2-3 | `OrderRepository.create`: stock insufficient→409, stock OK→order+items+stock↓, total server-side |
 | **T3** | Order listing + cancel — `GET /api/orders?email=`, `PATCH /api/orders/:id/cancel` (only pending, restores stock), `/orders.astro` | 2-3 | cancel: only pending, restores stock, order in cancelled with history |
 | **T4** | Multi-vertical seed — `scripts/seed.ts` with clothing (6-8) + restaurant (8-12 dishes: starter/main/drink/dessert) | 1 | (seed verified manually) |
@@ -249,13 +249,13 @@ npm run dev (smoke check)        # ✅ /, /shop, /checkout → 200 OK
 
 | Item | Impact | Plan |
 |------|--------|------|
-| **No tests** | No regression guard | TDD: unit tests per task (T1–T9), E2E in Gate 3 |
+| **Tests: partial (16 cart tests)** | No regression guard for new code | TDD: unit tests per task (T1–T9), E2E in Gate 3 |
 | **No CI/CD** | Merge without verification | GitHub Actions: `npm run build` + lint + typecheck + test on PR (T11) |
 | **No ADRs** | Decisions not traced | Document: Cloudflare Free Tier, Repository without ORM, Multi-tenant, CHECK constraint decision |
 | **No API docs** | Difficult onboarding | OpenAPI / Swagger for endpoints (`/api/products`, `/api/checkout`, `/api/health`, `/api/admin/*`) |
-| **Page `/cart` 404** | Broken UX | Create `src/pages/cart.astro` — **T1** |
+| **Page `/cart` exists** | Cart page available | Verify `src/pages/cart.astro` serves 200 OK |
 | **Checkout doesn't persist** | Incomplete demo | `POST /api/checkout` + order listing + cancel — **T2, T3** |
-| **Payment fields legacy** | Naming mismatch | Migration `002_checkout_fields.sql` adds `payment_method`/`payment_reference` — **T2** |
+| **Payment fields implementation** | D1 implementation not yet updated | Update `D1OrderRepository.create()` to store `payment_method`/`payment_reference` (T2) |
 | **CHECK constraint in app layer** | No DB guarantee for new states | Documented in `docs/incidents.md`; add DB CHECK when migrating to Postgres Phase 2 |
 | **Observability** | No structured logs | Sentry + structured logging + health with metrics |
 | **Security** | No rate limiting | Rate limit on write endpoints + input sanitization + CORS |
@@ -288,7 +288,7 @@ npm install
 
 # Cloudflare (once)
 npx wrangler d1 create ecommerce-poc
-wrangler r2 create ecommerce-poc-images
+wrangler r2 bucket create ecommerce-poc-images
 wrangler d1 execute ecommerce-poc --file migrations/20261214_001_initial.sql
 
 # Dev (background mode)
@@ -321,7 +321,7 @@ npx wrangler deploy
 | `migrations/20261214_003_restaurant.sql` | Restaurant vertical schema + audit trail |
 | `src/lib/db/interfaces.ts` | ProductRepository, OrderRepository contracts |
 | `src/lib/db/d1.ts` | D1 Implementations (raw SQL + prepared statements) |
-| `src/lib/cart.ts` | Cart store (Nano Stores + localStorage) |
+| `src/lib/cart.ts` | Cart store (localStorage) |
 | `odd/tasks/layout-tailwind-fix.md` | Specs S1–S6, tasks T1–T6, log of Tailwind v4 + layout fixes |
 | `odd/tasks/restaurant-vertical.md` | Specs S1–S13, Tasks T1–T13, full gate plan, smoke matrix |
 
@@ -334,4 +334,4 @@ npx wrangler deploy
 - **Conversations:** Spanish (Rioplatense) or English per human initiator
 - **Key Stakeholder:** Jesús David (sales, demos, closing) — us: architecture, delivery, support
 - **Current Deliverable:** Functional landing demo for discovery calls (3 planned month 0–1)
-- **Next Action:** **T1: `src/pages/cart.astro`** (awaiting human OK — received 2026-12-07)
+- **Next Action:** **T2: real `POST /api/checkout`** (T1 `/cart` page completed and covered by unit + E2E tests)

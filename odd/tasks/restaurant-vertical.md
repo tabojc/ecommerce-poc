@@ -13,7 +13,7 @@ Last updated: 2026-12-07 · repo: ecommerce-poc (local) · branch: dev → featu
 - Astro 7 SSR + `@astrojs/cloudflare`
 - Cloudflare Workers (D1 + R2) — $0/mo infrastructure
 - Tailwind CSS v4 + Vanilla TypeScript + Web Components
-- Nano Stores (cart client-side, localStorage)
+- Client-side cart (localStorage, `src/lib/cart.ts`)
 - **No ORM** — Repository Pattern (`interfaces.ts` + `d1.ts`)
 - Strict TypeScript, `type: module`, Node ≥22.23.4
 - npm (not pnpm — this project uses npm)
@@ -48,17 +48,17 @@ Last updated: 2026-12-07 · repo: ecommerce-poc (local) · branch: dev → featu
 | Landing `/` | ✅ Done | 5 sections, build + dev 200 OK |
 | Catalog `/shop` | ✅ Done | `GET /api/products` → grid |
 | Checkout `/checkout` | 🔄 UI mock | Does not persist real order |
-| Cart `/cart` | ❌ 404 | Nav points to `/cart` |
+| Cart `/cart` | ✅ Done | Page exists, 200 OK, unit + E2E tests |
 | `POST /api/checkout` | ⏳ Pending | Not implemented |
 | Order listing + cancel | ⏳ Pending | Not implemented |
-| Cart Store (Nano Stores) | ✅ Fixed | Commit `72ac2ae` |
+| Cart Store | ✅ Done | localStorage store in `src/lib/cart.ts` (commit `72ac2ae`) |
 | Tailwind v4 + layout | ✅ Done | Commits `25aa494`, `6ed00a3` |
-| ESLint + Prettier + Husky | ✅ Done | Commit `9fc02af` |
-| Tests | ❌ None | Quick win #2 pending |
-| CI/CD | ❌ None | Quick win #3 pending |
+| ESLint + Husky + commitlint | ✅ Configured | Pre-commit (lint+typecheck+test) + commit-msg |
+| Tests | ✅ 16 unit tests + E2E spec | `src/lib/cart.test.ts`, `e2e/cart.spec.ts` |
+| CI/CD | ✅ Workflow exists | `.github/workflows/ci.yml` (first run on PR) |
 | Operator panel / admin | ❌ Does not exist | — |
 | Kitchen/delivery states | ❌ Do not exist | — |
-| `payment_reference` field | ❌ Does not exist | Schema has legacy `payment_provider`/`payment_id` |
+| `payment_reference` field | ✅ Migration exists | `002_checkout_fields.sql`; D1 impl updated, API usage pending T2 |
 
 **Mandatory verification:** If anything doesn't match current repo, **stop and report discrepancy** before continuing.
 
@@ -68,7 +68,7 @@ Last updated: 2026-12-07 · repo: ecommerce-poc (local) · branch: dev → featu
 
 ### Gate 1 — Close Generic Vertical Gaps (Foundation for All)
 
-S1. **Dedicated `/cart` page** — Reads from Nano Stores, allows editing quantities/removing items, "Go to checkout" button → `/checkout`. Client-side only.
+S1. **Dedicated `/cart` page** — Reads from the client-side cart store (localStorage), allows editing quantities/removing items, "Go to checkout" button → `/checkout`. Client-side only.
 
 S2. **Real `POST /api/checkout`** — Receives `{ customer_name, customer_email, customer_phone?, shipping_address?, items: [{product_id, quantity}], payment_method, payment_reference? }`. Validates stock in D1. If insufficient: `409 {error:{product_id, available}}`. If OK: D1 transaction (batch) → `INSERT orders (status='pending', payment_method, payment_reference, total server-side)`, `INSERT order_items` with snapshot price, `UPDATE products SET stock = stock - ?`. Responds `201 {order_id, total}`. Do not clear cart on server.
 
@@ -192,7 +192,7 @@ L4. [2026-12-07] **Human OK received** — proceeding to T1.
 
 | File/Component | Expected (prompt) | Actual (repo) | Action |
 |---|---|---|---|
-| `/cart` | ❌ 404 | ❌ 404 | T1 creates page |
+| `/cart` | ❌ 404 | ✅ Exists (200 OK, tested) | T1 completed |
 | `POST /api/checkout` | ⏳ Pending | ⏳ Pending | T2 implements |
 | `payment_method`/`payment_reference` | Required by T2 | Missing (legacy `payment_provider`/`payment_id` only) | T2 + migration 002_checkout_fields.sql |
 | `orders.status` CHECK | Supports new states | Legacy only ('pending','paid','shipped','delivered','cancelled') | 003_restaurant.sql documents app-layer validation |

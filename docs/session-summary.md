@@ -1,8 +1,8 @@
 # Session Summary — ecommerce-poc
 
-**Date:** 2026-12-07
-**Branch:** dev → feature/restaurant-vertical (new)
-**Latest commit:** 9fc02af (pushed to origin/dev)
+**Date:** 2026-12-07 (re-verified 2026-12-15)
+**Branch:** dev
+**Latest commit:** 646f0d5 (local, 7 commits ahead of origin/dev)
 
 ## Current Goal
 Extend ecommerce-poc for **restaurant vertical** (takeaway/delivery orders with Pago Móvil/Zelle/cash payment verification, kitchen + delivery coordination) without breaking generic vertical (clothing). Functional demo to close first restaurant client with Jesús David.
@@ -17,7 +17,7 @@ Extend ecommerce-poc for **restaurant vertical** (takeaway/delivery orders with 
 **AGENTS.md guardrail decision:** The current prompt **is explicit authorization (YES)** to implement real functional flows (checkout, payment, cancel). No additional confirmation from Jesús David expected for Gate 1 (T2, T3).
 
 ## Stack (immutable)
-Astro SSR + @astrojs/cloudflare + D1 (SQLite) + R2 + Tailwind v4 + Vanilla TS + Web Components + Nano Stores + **Repository Pattern without ORM**. $0/mo infrastructure.
+Astro SSR + @astrojs/cloudflare + D1 (SQLite) + R2 + Tailwind v4 + Vanilla TS + Web Components + cart client-side (localStorage) + **Repository Pattern without ORM**. $0/mo infrastructure.
 
 ## Commits (dev)
 - 157ffc5 fix: removed Alpine.js, simplified shop/checkout SSR
@@ -26,10 +26,11 @@ Astro SSR + @astrojs/cloudflare + D1 (SQLite) + R2 + Tailwind v4 + Vanilla TS + 
 - 88413f6 feat: landing redesign 5 sections + 4-col footer
 - 9fc02af feat: landing + ESLint/Prettier/Husky + AGENTS.md SaaS + roadmap + .eslintrc.cjs
 
-## Current Verification (2026-12-07)
+## Current Verification (re-verified 2026-12-15)
 - `npm run build`: OK (0 errors)
-- `npm run dev`: OK (200 on /, /shop, /checkout) — **/cart returns 404**
-- tests: none applicable yet
+- `npm run typecheck`: OK (0 errors, 0 warnings)
+- `npm test`: OK (16/16 unit tests, `src/lib/cart.test.ts`)
+- `npm run dev`: OK (200 on /, /shop, /cart, /checkout)
 
 ## Rules (AGENTS.md)
 1. Build `npm run build` must pass
@@ -40,8 +41,8 @@ Astro SSR + @astrojs/cloudflare + D1 (SQLite) + R2 + Tailwind v4 + Vanilla TS + 
 
 ## 8 Pillars (Software Factory)
 1. Testing (Vitest unit/integration/E2E, 80% coverage)
+3. Code Quality (ESLint+Prettier+Husky — ESLint y hooks listos; Prettier sin config)
 2. CI/CD (GitHub Actions build+lint+typecheck on PR)
-3. Code Quality (ESLint+Prettier+Husky — done)
 4. Architecture (central error handling, Zod, service layer, OpenAPI)
 5. Documentation (ADRs, API docs)
 6. Observability (structured logging, Sentry, health with D1/R2)
@@ -49,15 +50,15 @@ Astro SSR + @astrojs/cloudflare + D1 (SQLite) + R2 + Tailwind v4 + Vanilla TS + 
 8. DevX (setup D1/R2, PR template, conventional commits)
 
 ## Quick wins
-1. ESLint + Prettier + Husky — DONE
+1. ESLint + Husky + commitlint — DONE (hooks activos); Prettier pendiente de config
 2. Vitest unit tests (cart.ts, repos with D1 mock) — pending (now: unit tests per task, not separate gate)
-3. GitHub Actions CI — pending
+3. GitHub Actions CI — workflow creado (`.github/workflows/ci.yml`), pendiente primer run en PR
 4. ADR + API doc — pending
 
 ## Plan Gates (restaurant-vertical) — CORRECTED
 
 ### Gate 1 — Generic Base (T1–T4)
-- T1: Create `src/pages/cart.astro` (nav points to /cart → 404)
+- T1: ~~Create `src/pages/cart.astro`~~ ✅ Done (commit `646f0d5` area, E2E in `e2e/cart.spec.ts`)
 - T2: Real `POST /api/checkout` (validate stock, D1 batch transaction, server-side total, **fields: `payment_method`, `payment_reference`**) + **`migrations/20261214_002_checkout_fields.sql`**
 - T3: Order listing + cancel (`GET /api/orders?email=`, `PATCH /api/orders/:id/cancel` + restore stock)
 - T4: Multi-vertical seed (clothing + restaurant 8–12 dishes, same build)
@@ -129,8 +130,8 @@ Do not use optional chaining in assignment (`this.shadowRoot?.innerHTML`). Use `
 - `docs/incidents.md` — CHECK constraint decision, migration split decision
 - src/pages/index.astro — landing 5 sections
 - src/components/Layout.astro — nav + 4-col footer
-- src/components/CartDrawer.ts — innerHTML fix
-- src/lib/cart.ts — Nano Stores cart
+- src/pages/cart.astro — Carrito client-side (localStorage)
+- src/lib/cart.ts — Client-side cart store (localStorage)
 - src/lib/db/{interfaces,d1}.ts — repos
 - migrations/20261214_001_initial.sql — products/orders/order_items
 - migrations/20261214_002_checkout_fields.sql — payment_method, payment_reference (Gate 1)

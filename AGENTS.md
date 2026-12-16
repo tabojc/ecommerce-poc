@@ -62,7 +62,7 @@ Rules:
 - **G1 (done)**: Landing "all-in-one" page (hero + demo + SaaS value pitch).
 - **G2**: `POST /api/checkout` — create order in DB with status `pending`, validate stock, persist cart items.
 - **G3**: Order listing UI + **cancel** action (only when status is `pending`).
-- **G4**: Real payment tracking — store `payment_provider` / `payment_id` and reflect paid vs unpaid.
+- **G4**: Real payment tracking — store `payment_method` / `payment_reference` (legacy `payment_provider` / `payment_id` kept for backward compat) and reflect paid vs unpaid.
 - **G5 (done)**: Soft delete (`is_active = 0`) and `cancelled` status already supported.
 
 ## Code Gotchas
@@ -125,7 +125,3 @@ Rules:
 - Then wait for explicit client (Jesus David) YES before implementing new functional flows (real checkout, payment, cancel).
 - While waiting: prioritize regression avoidance — keep existing pages/components green, run build + smoke check, document every change.
 - Implement quick wins freely; avoid touching core flows until client authorization.
-
-## Code Gotchas
-
-- Do not use optional chaining in assignments (`this.shadowRoot?.innerHTML = ...`). Use a guard or non-null assertion (`this.shadowRoot!.innerHTML = ...`).
