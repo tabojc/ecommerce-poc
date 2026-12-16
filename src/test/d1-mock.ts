@@ -4,28 +4,44 @@
  */
 export type QueryResult = { results?: unknown[]; first?: unknown };
 
+type MockStatement = {
+  __sql: string;
+  __params: unknown[];
+  bind: (...params: unknown[]) => MockStatement;
+  all: () => Promise<{ results: unknown[] }>;
+  first: () => Promise<unknown>;
+  run: () => Promise<{ success: true }>;
+};
+
 export function createDbMock(handler: (sql: string, params: unknown[]) => QueryResult = () => ({})) {
   const calls: { sql: string; params: unknown[] }[] = [];
 
-  const statement = (sql: string) => {
-    const execute = (params: unknown[]) => {
-      calls.push({ sql, params });
-      const result = handler(sql, params);
-      return {
-        all: async () => ({ results: result.results ?? [] }),
-        first: async () => result.first ?? null,
-        run: async () => ({ success: true }),
-      };
-    };
-    return {
-      bind: (...params: unknown[]) => execute(params),
-      all: async () => execute([]).all(),
-      first: async () => execute([]).first(),
-    };
+  const record = (sql: string, params: unknown[]): QueryResult => {
+    calls.push({ sql, params });
+    return handler(sql, params);
   };
 
+  const statement = (sql: string, params: unknown[]): MockStatement => ({
+    __sql: sql,
+    __params: params,
+    bind: (...bound: unknown[]) => statement(sql, bound),
+    all: async () => ({ results: record(sql, params).results ?? [] }),
+    first: async () => record(sql, params).first ?? null,
+    run: async () => {
+      record(sql, params);
+      return { success: true };
+    },
+  });
+
   return {
-    db: { prepare: statement } as unknown as D1Database,
+    db: {
+      prepare: (sql: string) => statement(sql, []),
+      batch: async (statements: MockStatement[]) =>
+        statements.map((s) => ({
+          results: record(s.__sql, s.__params).results ?? [],
+          success: true,
+        })),
+    } as unknown as D1Database,
     calls,
   };
 }
