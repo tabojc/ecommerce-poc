@@ -44,13 +44,18 @@ src/
 │   ├── api/
 │   │   ├── health.ts          → Health check (D1 + R2)
 │   │   ├── checkout.ts        → POST /api/checkout (orden + items + stock en un batch D1)
+│   │   ├── orders/
+│   │   │   ├── index.ts       → GET /api/orders?email=
+│   │   │   └── [id]/
+│   │   │       └── cancel.ts  → PATCH /api/orders/:id/cancel (solo pending, repone stock)
 │   │   └── products/
 │   │       ├── index.ts       → Listado y creación de productos
 │   │       └── [id].ts        → Detalle, actualización y soft delete
 │   ├── index.astro         → Landing
 │   ├── shop.astro          → Página catálogo
 │   ├── product.astro       → Página detalle producto
-│   ├── checkout.astro      → Página checkout (UI mock)
+│   ├── checkout.astro      → Página checkout (resumen client-side; formulario real en T9)
+│   ├── orders.astro        → Órdenes del cliente (buscar por email + cancelar)
 │   └── cart.astro          → Página carrito
 └── components/             → Componentes Astro
     ├── ProductCard.astro
@@ -64,7 +69,8 @@ src/
 - [x] Detalle de producto (`GET /api/products/:id`)
 - [x] Carrito client-side (localStorage)
 - [x] Checkout endpoint (`POST /api/checkout`) — valida stock, batch D1, total server-side, 409 `{product_id, available}`
-- [x] Páginas SSR (index, shop, product, cart, checkout)
+- [x] Listado y cancelación de órdenes (`GET /api/orders?email=`, `PATCH /api/orders/:id/cancel`, `/orders`) — cancelar solo `pending` y repone stock
+- [x] Páginas SSR (index, shop, product, cart, checkout, orders)
 - [ ] Web Components (product-card, cart-drawer, cart-icon) — product-card y layout listos; cart-drawer sin montar
 - [x] Manejo de errores production-safe en APIs (JSON `{status, message, error?}`)
 ```

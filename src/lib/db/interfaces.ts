@@ -52,6 +52,16 @@ export class InsufficientStockError extends Error {
   }
 }
 
+export class OrderNotCancellableError extends Error {
+  constructor(
+    public readonly orderId: number,
+    public readonly status: string,
+  ) {
+    super(`Order ${orderId} cannot be cancelled from status ${status}`);
+    this.name = 'OrderNotCancellableError';
+  }
+}
+
 export interface CheckoutItemInput {
   product_id: number;
   quantity: number;
@@ -87,4 +97,7 @@ export interface OrderRepository {
   }): Promise<Order>;
   getItemsByOrderId(orderId: number): Promise<OrderItem[]>;
   checkout(input: CheckoutInput): Promise<CheckoutResult>;
+  listByEmail(email: string): Promise<Order[]>;
+  /** Returns null when the order does not exist. Throws OrderNotCancellableError when it is not pending. */
+  cancel(orderId: number): Promise<Order | null>;
 }
