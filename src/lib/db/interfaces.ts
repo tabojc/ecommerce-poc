@@ -22,6 +22,8 @@ export interface Order {
   status: string;
   payment_provider: string | null;
   payment_id: string | null;
+  payment_method: string | null;  // NEW (002_checkout_fields.sql)
+  payment_reference: string | null;  // NEW (002_checkout_fields.sql)
   created_at: string;
   updated_at: string;
 }
@@ -50,6 +52,8 @@ export interface OrderRepository {
     status?: string;
     payment_provider?: string;
     payment_id?: string;
+    payment_method?: string;      // NEW
+    payment_reference?: string;   // NEW
   }): Promise<Order>;
   getItemsByOrderId(orderId: number): Promise<OrderItem[]>;
 }
