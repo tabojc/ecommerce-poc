@@ -3,7 +3,7 @@ import { createDbMock, type QueryResult } from '../../test/d1-mock';
 import { env } from '../../test/cloudflare-workers';
 
 import { GET as listProducts, POST as createProduct } from '../../pages/api/products/index';
-import { GET as getProduct } from '../../pages/api/products/[id]';
+import { GET as getProduct, PUT as updateProduct, DELETE as deleteProduct } from '../../pages/api/products/[id]';
 
 function useDb(handler?: (sql: string, params: unknown[]) => QueryResult) {
   const mock = createDbMock(handler);
@@ -65,6 +65,72 @@ describe('GET /api/products/:id', () => {
     expect(calls[0].params).toEqual([1]);
     expect(res.status).toBe(200);
     expect(await res.json()).toEqual({ product: productRow });
+  });
+});
+
+describe('PUT /api/products/:id', () => {
+  it('returns 400 for a non-numeric id', async () => {
+    useDb();
+
+    const res = await updateProduct({ params: { id: 'abc' }, request: new Request('http://localhost/api/products/abc', { method: 'PUT', body: '{}' }) });
+
+    expect(res.status).toBe(400);
+  });
+
+  it('returns 404 when the product does not exist', async () => {
+    useDb(() => ({ first: undefined }));
+
+    const res = await updateProduct({ params: { id: '999' }, request: new Request('http://localhost/api/products/999', { method: 'PUT', body: JSON.stringify({ name: 'X' }) }) });
+
+    expect(res.status).toBe(404);
+  });
+
+  it('updates only provided fields and returns the fresh row', async () => {
+    const updated = { ...productRow, name: 'Remera nueva' };
+    const selects = [productRow, updated];
+    const { calls } = useDb((sql) => (sql.includes('UPDATE') ? {} : { first: selects.shift() }));
+
+    const res = await updateProduct({
+      params: { id: '1' },
+      request: new Request('http://localhost/api/products/1', { method: 'PUT', body: JSON.stringify({ name: 'Remera nueva' }) }),
+    });
+
+    const update = calls.find((c) => c.sql.includes('UPDATE products'));
+    expect(update?.params).toEqual([
+      'Remera nueva',
+      productRow.description,
+      productRow.price,
+      productRow.stock,
+      productRow.image_url,
+      productRow.image_r2_key,
+      productRow.category,
+      productRow.is_active,
+      1,
+    ]);
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual({ status: 'ok', product: updated });
+  });
+});
+
+describe('DELETE /api/products/:id', () => {
+  it('returns 404 when the product does not exist', async () => {
+    useDb(() => ({ first: undefined }));
+
+    const res = await deleteProduct({ params: { id: '999' } });
+
+    expect(res.status).toBe(404);
+  });
+
+  it('soft deletes the product (is_active = 0) and returns 200', async () => {
+    const { calls } = useDb(() => ({ first: productRow }));
+
+    const res = await deleteProduct({ params: { id: '1' } });
+
+    const update = calls.find((c) => c.sql.includes('UPDATE products'));
+    expect(update?.sql).toContain('is_active = 0');
+    expect(update?.params).toEqual([1]);
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual({ status: 'ok', message: 'Product deactivated' });
   });
 });
 
