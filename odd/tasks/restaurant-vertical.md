@@ -159,7 +159,7 @@ S13. **5-min Demo Script** (`docs/demo-script.md`):
 |---|---|---|---|---|---|
 | T1 | S1 | Create `src/pages/cart.astro` | inline | — | `cart.ts`: add/remove/update/clear/persist |
 | T2 | S2 | Implement real `POST /api/checkout` + `migrations/20261214_002_checkout_fields.sql` | inline | RED→GREEN (uncommitted) | `OrderRepository.create`: stock insufficient→409, stock OK→order+items+stock↓, total server-side — ✅ observed |
-| T3 | S3 | Order listing + cancel (`GET /api/orders`, `PATCH /api/orders/:id/cancel`, `/orders.astro`) | inline | — | cancel: only pending, restores stock, order in cancelled with history |
+| T3 | S3 | Order listing + cancel (`GET /api/orders`, `PATCH /api/orders/:id/cancel`, `/orders.astro`) | inline | RED→GREEN (uncommitted) | cancel: only pending, restores stock, order in cancelled with history — ✅ observed (history entry → T6, table is Gate 2) |
 | T4 | S4 | Multi-vertical seed (`scripts/seed.ts` + restaurant data) | inline | — | (seed verified manually) |
 | **Gate 1 Verification** | — | `npm run build` + smoke `/,/shop,/cart,/checkout,/orders` 200 + manual E2E cart→checkout→cancel | — | — |
 | T5 | S5 | Migration `migrations/20261214_003_restaurant.sql` (restaurant schema + audit trail + zones) | inline | — | (smoke: schema applies, tables exist) |
@@ -187,6 +187,8 @@ L3. [2026-12-07] **Inconsistencies resolved**: (1) Split migrations 002_checkout
 L4. [2026-12-07] **Human OK received** — proceeding to T1.
 
 L5. [2026-12-15] **T2 completed (uncommitted)**: real `POST /api/checkout` (`src/pages/api/checkout.ts`) + checkout SSR fix (`checkout.astro` now renders cart summary client-side). RED observed first: `repo.checkout is not a function` (4 tests) and e2e `#checkout-items` not found. GREEN: `npm test` 48/48 (4 files), `npm run lint` clean, `npm run typecheck` 0 errors (4 hints), `npm run build` OK, `npm run test:e2e` 3/3. New files: `src/pages/api/checkout.ts`, `src/lib/api/checkout.test.ts`, `e2e/checkout.spec.ts`; `src/test/d1-mock.ts` gained `batch` support. Stock validation + server-side total + one D1 batch transaction (order, items, stock) in `D1OrderRepository.checkout`. Checkout form UI (customer fields) remains T9; the checkout button is still the mock alert.
+
+L6. [2026-12-15] **T3 completed (uncommitted)**: `GET /api/orders?email=` (`src/pages/api/orders/index.ts`), `PATCH /api/orders/:id/cancel` (`src/pages/api/orders/[id]/cancel.ts`), `/orders.astro` (email search, table id/date/total/status/actions, cancel only for pending). Repo: `OrderRepository.listByEmail` + `cancel` (guarded `pending`-only, stock restored in one batch with a pending-status guard against double-restock, `OrderNotCancellableError`). RED observed first: 4 failing repo/API tests + e2e `#email-input` missing. GREEN: `npm test` 58/58 (5 files), `npm run lint` clean, `npm run typecheck` 0 errors (4 hints), `npm run build` OK, `npm run test:e2e` 5/5. New files: `src/pages/api/orders/index.ts`, `src/pages/api/orders/[id]/cancel.ts`, `src/pages/orders.astro`, `src/lib/api/orders.test.ts`, `e2e/orders.spec.ts`. Status history entry is deferred to T6 (table comes from migration 003, Gate 2).
 
 ---
 
