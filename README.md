@@ -86,6 +86,9 @@ npx wrangler d1 create ecommerce-poc
 wrangler r2 bucket create ecommerce-poc-images
 wrangler d1 execute ecommerce-poc --file migrations/20261214_001_initial.sql
 
+# Seed del catálogo demo (clothing + restaurant, idempotente)
+wrangler d1 execute ecommerce-poc --local --file scripts/seed.sql
+
 # Ejecutar
 npm run dev
 ```
