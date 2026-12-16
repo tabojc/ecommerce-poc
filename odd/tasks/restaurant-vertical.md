@@ -158,11 +158,11 @@ S13. **5-min Demo Script** (`docs/demo-script.md`):
 | ID | S# | Description | Route | Commit | Tests (same commit) |
 |---|---|---|---|---|---|
 | T1 | S1 | Create `src/pages/cart.astro` | inline | — | `cart.ts`: add/remove/update/clear/persist |
-| T2 | S2 | Implement real `POST /api/checkout` + `migrations/20261214_002_checkout_fields.sql` | inline | RED→GREEN (uncommitted) | `OrderRepository.create`: stock insufficient→409, stock OK→order+items+stock↓, total server-side — ✅ observed |
-| T3 | S3 | Order listing + cancel (`GET /api/orders`, `PATCH /api/orders/:id/cancel`, `/orders.astro`) | inline | RED→GREEN (uncommitted) | cancel: only pending, restores stock, order in cancelled with history — ✅ observed (history entry → T6, table is Gate 2) |
-| T4 | S4 | Multi-vertical seed (`scripts/seed.ts` + restaurant data) | inline | uncommitted | (seed verified manually) — ✅ local D1: 19 products (clothing 6, starter 2, main 4, drink 2, dessert 2), idempotent on second run |
+| T2 | S2 | Implement real `POST /api/checkout` + `migrations/20261214_002_checkout_fields.sql` | inline | 070920c (PR #2) | `OrderRepository.create`: stock insufficient→409, stock OK→order+items+stock↓, total server-side — ✅ observed |
+| T3 | S3 | Order listing + cancel (`GET /api/orders`, `PATCH /api/orders/:id/cancel`, `/orders.astro`) | inline | cb3f83e (PR #3) | cancel: only pending, restores stock, order in cancelled with history — ✅ observed (history entry → T6, table is Gate 2) |
+| T4 | S4 | Multi-vertical seed (`scripts/seed.ts` + restaurant data) | inline | 120b902 (PR #4) | (seed verified manually) — ✅ local D1: 19 products (clothing 6, starter 2, main 4, drink 2, dessert 2), idempotent on second run |
 | **Gate 1 Verification** | — | `npm run build` + smoke `/,/shop,/cart,/checkout,/orders` 200 + manual E2E cart→checkout→cancel | — | — |
-| T5 | S5 | Migration `migrations/20261214_003_restaurant.sql` (restaurant schema + audit trail + zones) | inline | — | (smoke: schema applies, tables exist) |
+| T5 | S5 | Migration `migrations/20261214_003_restaurant.sql` (restaurant schema + audit trail + zones) | inline | uncommitted | (smoke: schema applies, tables exist) — ✅ `validate-migrations` passes; local D1 migrated (tables, columns, indexes verified) |
 | T6 | S6 | Extend `OrderRepository` (interfaces + d1.ts + `transitions.ts`) | inline | — | `updateStatus` writes history, `listByStatus`, `transitions.ts` valid/invalid |
 | T7 | S7 | Operator panel `/admin/orders` (UI + Web Components, ADMIN_PASSWORD auth) | inline | — | (UI tested manually) |
 | T8 | S8 | Admin API (`GET /api/admin/orders`, `PATCH /api/admin/orders/:id/status` + 422 validation) | inline | — | PATCH `/status`: invalid→422, valid→200+history |
@@ -191,6 +191,8 @@ L5. [2026-12-15] **T2 completed (uncommitted)**: real `POST /api/checkout` (`src
 L6. [2026-12-15] **T3 completed (uncommitted)**: `GET /api/orders?email=` (`src/pages/api/orders/index.ts`), `PATCH /api/orders/:id/cancel` (`src/pages/api/orders/[id]/cancel.ts`), `/orders.astro` (email search, table id/date/total/status/actions, cancel only for pending). Repo: `OrderRepository.listByEmail` + `cancel` (guarded `pending`-only, stock restored in one batch with a pending-status guard against double-restock, `OrderNotCancellableError`). RED observed first: 4 failing repo/API tests + e2e `#email-input` missing. GREEN: `npm test` 58/58 (5 files), `npm run lint` clean, `npm run typecheck` 0 errors (4 hints), `npm run build` OK, `npm run test:e2e` 5/5. New files: `src/pages/api/orders/index.ts`, `src/pages/api/orders/[id]/cancel.ts`, `src/pages/orders.astro`, `src/lib/api/orders.test.ts`, `e2e/orders.spec.ts`. Status history entry is deferred to T6 (table comes from migration 003, Gate 2).
 
 L7. [2026-12-15] **T4 completed (uncommitted)**: `scripts/seed.sql` (idempotent via `INSERT ... SELECT ... WHERE NOT EXISTS` by product name) with clothing (6) + restaurant (10: starter 2, main 4, drink 2, dessert 2) products, prices in cents. Verified on local D1 with `npx wrangler d1 execute ecommerce-poc --local --file scripts/seed.sql` twice: total 19 products (3 pre-existing + 16 new), counts unchanged on the second run. No application code hardcodes a vertical; categories are plain data. README setup now documents the seed command.
+
+L8. [2026-12-15] **T5 completed**: migration `003_restaurant.sql` validated end-to-end with `scripts/validate-migrations.ts` (all 3 migrations apply to a fresh SQLite DB; expected tables, orders columns and indexes asserted). The local D1 dev database was behind (001 only): applied `002_checkout_fields.sql` + `003_restaurant.sql` with `wrangler d1 execute --local` and verified orders now has `payment_method`, `payment_reference`, restaurant columns, plus `delivery_zones` and `order_status_history` tables with their indexes. No schema file changes were needed: 003 already existed and is correct. Added npm script `validate:migrations`.
 
 ---
 

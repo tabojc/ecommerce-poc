@@ -16,6 +16,7 @@
     "test:e2e": "playwright test",
     "lint": "eslint .",
     "typecheck": "astro check",
+    "validate:migrations": "node --experimental-strip-types scripts/validate-migrations.ts",
     "prepare": "husky"
   },
   "dependencies": {
