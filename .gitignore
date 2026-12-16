@@ -1,5 +1,7 @@
 # build output
 dist/
+# coverage output
+coverage/
 # agent internal state
 .atl/
 # generated types
