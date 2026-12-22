@@ -74,3 +74,24 @@ Entries go at the end, in chronological order.
 **Status:** decided
 
 **Pending:** Future `004_cleanup.sql` post-MVP to drop legacy `payment_provider`/`payment_id` after all data migrated.
+
+---
+
+## 2026-12-22 — Order status CHECK expanded in migration 004
+
+**Context:** Migration `003_restaurant.sql` introduced restaurant statuses (`payment_review`, `in_kitchen`, `ready`, `out_for_delivery`, `rejected`) and declared them validated only in the application layer.
+
+**Problem:** The legacy `CHECK (status IN ('pending','paid','shipped','delivered','cancelled'))` from `001_initial.sql` remained on `orders.status`. SQLite rejected writes with any new status even when `transitions.ts` allowed the transition. Application-layer validation cannot bypass a database CHECK constraint.
+
+**Rationale:** D1 enforces foreign keys during migrations and does not permit `PRAGMA foreign_keys = OFF`, so a naive `DROP TABLE orders` would cascade-delete the child tables. The rebuild preserves child data explicitly.
+
+**Resolution:**
+
+- `migrations/20261222_004_orders_status_check.sql` rebuilds `orders` with the full canonical status list.
+- Dependent rows (`order_items`, `order_status_history`) are copied to backup tables, the child tables are dropped before the parent, and both are recreated and repopulated afterward.
+- Orders indexes and the `updated_at` trigger are recreated.
+- `scripts/validate-migrations.ts` now applies migrations 001-004 under foreign-key enforcement, asserts data preservation, accepts `in_kitchen`, and rejects an unknown status.
+
+**Status:** verified — `npm run validate:migrations` passes.
+
+**Pending:** none.
