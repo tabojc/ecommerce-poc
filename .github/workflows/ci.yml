@@ -23,7 +23,6 @@ jobs:
     runs-on: ubuntu-latest
     env:
       NO_COLOR: '1'
-      FORCE_COLOR: ''
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
