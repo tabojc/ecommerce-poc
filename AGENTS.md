@@ -70,6 +70,20 @@ Rules:
 
 - Do not use optional chaining in assignments (`this.shadowRoot?.innerHTML = ...`). Use a guard or non-null assertion (`this.shadowRoot!.innerHTML = ...`).
 
+## Incident Documentation
+
+Record every non-obvious fix as a **Problem / Solution / Recommendation** entry in `docs/incidents.md`. Add it in the same commit as the fix. This is an incremental rule: append the entry when the fix lands, do not retrofit old ones.
+
+Format:
+
+```markdown
+## YYYY-MM-DD — Short title
+
+**Problem:** What went wrong.
+**Solution:** What was done to fix it.
+**Recommendation:** What to avoid or remember for next time.
+```
+
 ## Upgrade Roadmap — High-Level Software Factory
 
 ### Required pillars to reach high-level software factory with high quality & engineering

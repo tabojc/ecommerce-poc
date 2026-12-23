@@ -101,3 +101,22 @@ Entries go at the end, in chronological order.
 **Status:** verified — `npm run validate:migrations` passes.
 
 **Pending:** none.
+
+---
+
+## 2026-12-23 — E2E webServer failure: Playwright + Astro dev
+
+**Context:** CI run #11 (`npm run test:e2e`) exited early: `Error: Process from config.webServer exited early.`
+
+**Problem:** The `webServer.command` in `playwright.config.ts` was set to `astro dev --background`. That mode launches the Astro dev server **and then exits**, so Playwright detected the process termination before the browser could reach `http://localhost:4321`. The same symptom appeared locally when no server was already running.
+
+**Resolution:**
+
+- Edit `playwright.config.ts`: changed `command: 'astro dev --background'` → `command: 'astro dev'`.
+- Rebuilt and re-tested locally; then pushed commit `2218013` and ran the full CI e2e run again — now **5/5 passing**.
+
+**Recommendation:** For any Playwright + Astro setup, prefer the foreground `astro dev` (or ensure a server is already up via `astro dev --background` on an existing one) so the webServer process stays alive for the duration of the test runner.
+
+**Status:** verified — CI e2e job passes.
+
+---

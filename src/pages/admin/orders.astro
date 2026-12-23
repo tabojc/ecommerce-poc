@@ -29,6 +29,9 @@ import Layout from '../../components/Layout.astro';
 
       <!-- Orders Panel (hidden until login) -->
       <div id="orders-panel" class="hidden">
+        <!-- Status Filter Tabs -->
+        <div id="status-filter-container" class="mb-6"></div>
+        <!-- Orders Table -->
         <div id="orders-root"></div>
       </div>
     </div>
@@ -42,9 +45,20 @@ import Layout from '../../components/Layout.astro';
       status: string;
     }
 
+    interface OrderStatusHistoryEntry {
+      id: number;
+      order_id: number;
+      from_status: string | null;
+      to_status: string;
+      note: string | null;
+      actor: string;
+      created_at: string;
+    }
+
     const loginPanel = document.getElementById('login-panel')!;
     const ordersPanel = document.getElementById('orders-panel')!;
     const ordersRoot = document.getElementById('orders-root')!;
+    const statusFilterContainer = document.getElementById('status-filter-container')!;
 
     function showLogin() {
       loginPanel.hidden = false;
@@ -58,10 +72,10 @@ import Layout from '../../components/Layout.astro';
 
     function escapeHtml(value: string): string {
       return value
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
+        .replace(/&/g, '&')
+        .replace(/</g, '<')
+        .replace(/>/g, '>')
+        .replace(/"/g, '"')
         .replace(/'/g, '&#39;');
     }
 
@@ -77,6 +91,43 @@ import Layout from '../../components/Layout.astro';
       return `<div class="bg-white rounded-xl shadow-sm border border-gray-100 p-12 text-center text-gray-500">${escapeHtml(message)}</div>`;
     }
 
+    const STATUS_LABELS: Record<string, string> = {
+      payment_review: 'Pago en revisión',
+      paid: 'Pagado',
+      in_kitchen: 'En cocina',
+      ready: 'Listo',
+      out_for_delivery: 'En entrega',
+      delivered: 'Entregado',
+      cancelled: 'Cancelado',
+      rejected: 'Rechazado',
+      pending: 'Pendiente',
+    };
+
+    function renderStatusTabs(activeStatus: string): string {
+      const statuses = ['payment_review', 'paid', 'in_kitchen', 'ready', 'out_for_delivery'];
+      return `
+        <div class="inline-flex rounded-md shadow-sm" role="tablist">
+          ${statuses
+            .map(
+              (status) => `
+            <button
+              type="button"
+              role="tab"
+              data-status="${status}"
+              aria-selected="${activeStatus === status}"
+              class="px-4 py-2 text-sm font-medium rounded-md transition-colors
+                ${activeStatus === status
+                  ? 'bg-brand-600 text-white'
+                  : 'bg-white text-gray-700 hover:bg-gray-50 border border-gray-300'
+                }"
+            >
+              ${escapeHtml(STATUS_LABELS[status] ?? status)}
+            </button>`
+            )
+            .join('')}
+        </div>`;
+    }
+
     function renderOrders(orders: OrderRow[]): string {
       const rows = orders
         .map((order) => {
@@ -86,13 +137,21 @@ import Layout from '../../components/Layout.astro';
               <td class="px-6 py-4 text-gray-500 text-sm">${escapeHtml(order.customer_email)}</td>
               <td class="px-6 py-4 text-gray-900 font-bold">${formatPrice(order.total)}</td>
               <td class="px-6 py-4" data-status>
-                <span class="inline-flex px-2 py-1 rounded text-xs font-semibold bg-blue-100 text-blue-800">${escapeHtml(order.status)}</span>
+                <span class="inline-flex px-2 py-1 rounded text-xs font-semibold bg-blue-100 text-blue-800">${escapeHtml(STATUS_LABELS[order.status] ?? order.status)}</span>
               </td>
               <td class="px-6 py-4" data-actions>
                 ${renderActionButtons(order)}
               </td>
-            </tr>
-          `;
+              <td class="px-6 py-4">
+                <button
+                  data-action="view-history"
+                  data-order-id="${order.id}"
+                  class="text-brand-600 hover:text-brand-700 font-medium text-sm underline"
+                >
+                  Ver historial
+                </button>
+              </td>
+            </tr>`;
         })
         .join('');
 
@@ -107,6 +166,7 @@ import Layout from '../../components/Layout.astro';
                   <th class="px-6 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Total</th>
                   <th class="px-6 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Estado</th>
                   <th class="px-6 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Acciones</th>
+                  <th class="px-6 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Historial</th>
                 </tr>
               </thead>
               <tbody class="divide-y divide-gray-100">${rows}</tbody>
@@ -127,8 +187,9 @@ import Layout from '../../components/Layout.astro';
               data-to-status="paid"
               data-order-id="${orderId}"
               class="text-green-600 hover:text-green-700 font-medium text-sm px-2 py-1 bg-green-100 rounded"
+              title="Aprobar pago"
             >
-              Aprobar pago
+              Aprobar
             </button>
             <button
               data-action="update-status"
@@ -136,11 +197,11 @@ import Layout from '../../components/Layout.astro';
               data-order-id="${orderId}"
               data-requires-note="true"
               class="text-red-600 hover:text-red-700 font-medium text-sm px-2 py-1 bg-red-100 rounded"
+              title="Rechazar pago"
             >
-              Rechazar pago
+              Rechazar
             </button>
-          </div>
-        `;
+          </div>`;
       }
 
       if (status === 'paid') {
@@ -150,10 +211,10 @@ import Layout from '../../components/Layout.astro';
             data-to-status="in_kitchen"
             data-order-id="${orderId}"
             class="text-green-600 hover:text-green-700 font-medium text-sm px-2 py-1 bg-green-100 rounded"
+            title="Enviar a cocina"
           >
             Enviar a cocina
-          </button>
-        `;
+          </button>`;
       }
 
       if (status === 'in_kitchen') {
@@ -163,31 +224,34 @@ import Layout from '../../components/Layout.astro';
             data-to-status="ready"
             data-order-id="${orderId}"
             class="text-green-600 hover:text-green-700 font-medium text-sm px-2 py-1 bg-green-100 rounded"
+            title="Listo"
           >
             Listo
-          </button>
-        `;
+          </button>`;
       }
 
       if (status === 'ready') {
         return `
-          <button
-            data-action="update-status"
-            data-to-status="out_for_delivery"
-            data-order-id="${orderId}"
-            class="text-green-600 hover:text-green-700 font-medium text-sm px-2 py-1 bg-green-100 rounded"
-          >
-            En ruta
-          </button>
-          <button
-            data-action="update-status"
-            data-to-status="delivered"
-            data-order-id="${orderId}"
-            class="text-green-600 hover:text-green-700 font-medium text-sm px-2 py-1 bg-green-100 rounded"
-          >
-            Entregado
-          </button>
-        `;
+          <div class="flex gap-2">
+            <button
+              data-action="update-status"
+              data-to-status="out_for_delivery"
+              data-order-id="${orderId}"
+              class="text-green-600 hover:text-green-700 font-medium text-sm px-2 py-1 bg-green-100 rounded"
+              title="En ruta"
+            >
+              En ruta
+            </button>
+            <button
+              data-action="update-status"
+              data-to-status="delivered"
+              data-order-id="${orderId}"
+              class="text-green-600 hover:text-green-700 font-medium text-sm px-2 py-1 bg-green-100 rounded"
+              title="Entregado"
+            >
+              Entregado
+            </button>
+          </div>`;
       }
 
       if (status === 'out_for_delivery') {
@@ -197,31 +261,102 @@ import Layout from '../../components/Layout.astro';
             data-to-status="delivered"
             data-order-id="${orderId}"
             class="text-green-600 hover:text-green-700 font-medium text-sm px-2 py-1 bg-green-100 rounded"
+            title="Entregado"
           >
             Entregado
-          </button>
-        `;
+          </button>`;
       }
 
       return `<span class="text-gray-400 text-xs">—</span>`;
     }
 
-    async function loadOrders() {
+    function renderHistoryModal(orderId: number, history: OrderStatusHistoryEntry[]): string {
+      const entries = history
+        .map(
+          (entry) => `
+          <div class="border-b border-gray-200 py-3 last:border-0">
+            <div class="flex justify-between items-start">
+              <span class="text-sm font-medium">${escapeHtml(entry.actor)}</span>
+              <span class="text-xs text-gray-400">${escapeHtml(entry.created_at)}</span>
+            </div>
+            <div class="mt-1 flex gap-2 items-center">
+              <span class="px-2 py-1 rounded text-xs font-semibold bg-blue-100 text-blue-800">${escapeHtml(entry.from_status ? (STATUS_LABELS[entry.from_status] ?? entry.from_status) : '—')} → ${escapeHtml(STATUS_LABELS[entry.to_status] ?? entry.to_status)}</span>
+              ${entry.note ? `<span class="px-2 py-1 rounded text-xs bg-gray-100 text-gray-600 ml-2">Nota: ${escapeHtml(entry.note)}</span>` : ''}
+            </div>
+          </div>`
+        )
+        .join('');
+
+      return `
+        <div id="history-modal-overlay" class="fixed inset-0 z-50 overflow-y-auto bg-black bg-opacity-50" role="dialog" aria-modal="true">
+          <div class="flex items-center justify-center min-h-screen p-4">
+            <div class="bg-white rounded-xl shadow-xl max-w-lg w-full p-6">
+              <div class="flex justify-between items-center mb-4">
+                <h3 class="text-lg font-bold text-brand-600">Historial de orden #${orderId}</h3>
+                <button
+                  id="close-history-modal"
+                  type="button"
+                  class="text-gray-400 hover:text-gray-600 text-xl font-bold"
+                  aria-label="Cerrar"
+                >
+                  &times;
+                </button>
+              </div>
+              ${history.length === 0 ? '<p class="text-gray-500 text-sm">No hay historial para esta orden.</p>' : `<div class="space-y-2">${entries}</div>`}
+            </div>
+          </div>
+        </div>`;
+    }
+
+    async function loadOrders(filterStatus: string) {
       ordersRoot.innerHTML = renderMessage('Cargando órdenes...');
       try {
-        const res = await fetch('/api/admin/orders?status=payment_review', {
+        const res = await fetch(`/api/admin/orders?status=${encodeURIComponent(filterStatus)}`, {
           headers: {
             Authorization: `Bearer ${localStorage.getItem('adminToken')}`,
           },
         });
         if (!res.ok) throw new Error('request failed');
         const { orders } = (await res.json()) as { orders: OrderRow[] };
+        statusFilterContainer.innerHTML = renderStatusTabs(filterStatus);
         ordersRoot.innerHTML =
           orders.length === 0
             ? renderMessage('No hay órdenes en esta fase')
             : renderOrders(orders);
       } catch {
         ordersRoot.innerHTML = renderMessage('No se pudieron cargar las órdenes');
+      }
+    }
+
+    async function loadOrderHistory(orderId: number): Promise<void> {
+      try {
+        const res = await fetch(`/api/admin/orders/${orderId}/history`, {
+          headers: {
+            Authorization: `Bearer ${localStorage.getItem('adminToken')}`,
+          },
+        });
+        if (!res.ok) throw new Error('request failed');
+        const { history } = (await res.json()) as { history: OrderStatusHistoryEntry[] };
+        const overlay = document.createElement('div');
+        overlay.innerHTML = renderHistoryModal(orderId, history);
+        document.body.appendChild(overlay.firstElementChild!);
+
+        const closeBtn = document.getElementById('close-history-modal');
+        if (closeBtn) {
+          closeBtn.addEventListener('click', () => {
+            const modal = document.getElementById('history-modal-overlay');
+            if (modal) modal.remove();
+          });
+        }
+
+        const modalOverlay = document.getElementById('history-modal-overlay');
+        if (modalOverlay) {
+          modalOverlay.addEventListener('click', (event) => {
+            if (event.target === modalOverlay) modalOverlay.remove();
+          });
+        }
+      } catch {
+        alert('No se pudo cargar el historial');
       }
     }
 
@@ -271,12 +406,33 @@ import Layout from '../../components/Layout.astro';
 
       localStorage.setItem('adminToken', password);
       showOrders();
-      void loadOrders();
+      void loadOrders('payment_review');
     });
 
-    // Action button delegation
+    // Status tab click delegation
+    statusFilterContainer.addEventListener('click', (event) => {
+      const target = event.target as HTMLElement | null;
+      const tab = target?.closest('[data-status]') as HTMLButtonElement | null;
+      if (!tab) return;
+      const status = tab.getAttribute('data-status');
+      if (status) {
+        void loadOrders(status);
+      }
+    });
+
+    // Action + history button delegation
     ordersRoot.addEventListener('click', async (event) => {
       const target = event.target as HTMLElement | null;
+
+      // History modal
+      const historyButton = target?.closest('[data-action="view-history"]') as HTMLButtonElement | null;
+      if (historyButton) {
+        const orderId = Number(historyButton.getAttribute('data-order-id'));
+        await loadOrderHistory(orderId);
+        return;
+      }
+
+      // Status update
       const button = target?.closest('[data-action="update-status"]') as HTMLButtonElement | null;
       if (!button) return;
 
@@ -291,15 +447,17 @@ import Layout from '../../components/Layout.astro';
       }
 
       const confirmed = confirm(
-        `¿Cambiar la orden #${orderId} a ${toStatus.replace(/_/g, ' ')}?`
+        `¿Cambiar la orden #${orderId} a ${STATUS_LABELS[toStatus] ?? toStatus}?`
       );
       if (!confirmed) return;
 
       button.disabled = true;
       const success = await updateOrderStatus(orderId, toStatus, 'operator', note);
       if (success) {
-        // Reload orders after successful transition
-        await loadOrders();
+        // Reload with current active tab
+        const activeTab = statusFilterContainer.querySelector('[aria-selected="true"]');
+        const activeStatus = activeTab?.getAttribute('data-status') ?? 'payment_review';
+        await loadOrders(activeStatus);
       } else {
         button.disabled = false;
       }
