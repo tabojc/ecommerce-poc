@@ -1,27 +1,27 @@
-# Patrón Repositorio para E-commerce PoC
+# Repository Pattern for E-commerce PoC
 
-## ¿Por qué usamos repositorios sin ORM?
+## Why we use repositories without an ORM
 
-En esta PoC, **no usamos un ORM** (Drizzle, Prisma, etc.) y, en cambio, **implementamos el patrón repositorio**.
+In this PoC, **we do not use an ORM** (Drizzle, Prisma, etc.) and, instead, **implement the repository pattern**.
 
-### Beneficios clave
+### Key benefits
 
-1. **Abstracción del data source**: Nuestra lógica de negocio solo depende de interfaces, no de Cloudflare D1.
-2. **Testabilidad**: Podemos inyectar mocks en las pruebas unitarias.
-3. **Fácil intercambio de backend**: Si el cliente pide migrar a PostgreSQL, solo cambiamos la implementación.
-4. **Control total del SQL**: Usamos prepared statements de SQLite/D1 sin capa extra.
+1. **Data source abstraction**: Our business logic only depends on interfaces, not on Cloudflare D1.
+2. **Testability**: We can inject mocks in unit tests.
+3. **Easy backend swap**: If the client requests a migration to PostgreSQL, we only change the implementation.
+4. **Full SQL control**: We use prepared statements from SQLite/D1 without an extra layer.
 
 ---
 
-## Estructura actual
+## Current structure
 
 ```
 src/lib/db/
-├── interfaces.ts   → Contratos (ProductRepository, OrderRepository)
-└── d1.ts           → Implementaciones con D1
+├── interfaces.ts   → Contracts (ProductRepository, OrderRepository)
+└── d1.ts           → Implementations with D1
 ```
 
-### interfaces.ts (Contratos)
+### interfaces.ts (Contracts)
 
 ```typescript
 export interface ProductRepository {
@@ -36,25 +36,25 @@ export interface OrderRepository {
 }
 ```
 
-### d1.ts (Implementaciones Cloudflare D1)
+### d1.ts (Cloudflare D1 implementations)
 
 ```typescript
 export class D1ProductRepository implements ProductRepository {
   constructor(private db: D1Database) {}
-  // ...
+  // ... methods using this.db.prepare(...).bind(...)
 }
 
 export class D1OrderRepository implements OrderRepository {
   constructor(private db: D1Database) {}
-  // ...
+  // ... methods using this.db.prepare(...).bind(...)
 }
 ```
 
 ---
 
-## Cómo se inyecta
+## How injection works
 
-En los endpoints de API, usamos un helper para obtener los repositorios desde el entorno Cloudflare:
+In API endpoints, we use a helper to obtain repositories from the Cloudflare environment:
 
 ```typescript
 import { env } from 'cloudflare:workers';
@@ -64,23 +64,37 @@ const productRepo = new D1ProductRepository(env.DB);
 const orderRepo = new D1OrderRepository(env.DB);
 ```
 
-Esto mantiene el código limpio y permite testear con mocks.
+This keeps the code clean and allows testing with mocks.
 
 ---
 
-## Reglas para mantener este patrón
+## Rules to maintain this pattern
 
-1. **Nunca** importar `D1Database` en componentes o páginas directamente.
-2. **Siempre** usar interfaces para acceder a datos.
-3. Si se necesita un nuevo query complejo, implementarlo dentro del repositorio correspondiente.
-4. Si el backend cambia, solo se cambia la implementación.
+1. **Never** import `D1Database` in components or pages directly.
+2. **Always** use interfaces to access data.
+3. If a complex query is needed, implement it inside the corresponding repository.
+4. If the backend changes, only the implementation is changed.
 
 ---
 
-## Resumen
+## Low-acopling rule (medium term)
 
-El patrón repositorio es fundamental para:
+The repository pattern exists, but in the implementation there is a slight dependency on Cloudflare:
 
-- ✅ Cambiar de D1 a otro backend sin tocar la lógica de negocio.
-- ✅ Testear con mocks (TDD).
-- ✅ Mantener el código limpio y enfocado.
+- The classes `D1ProductRepository` / `D1OrderRepository` receive `D1Database` in the constructor (concrete type).
+- Endpoints import `env` from `cloudflare:workers` and pass `env.DB` to the repository.
+
+To achieve **lower acopling**, a generic data source interface is defined, so that:
+
+1. **Domain interfaces** (`ProductRepository`, `OrderRepository`) are already defined — only the implementations need to depend on a data source interface, not on `D1Database`.
+2. **A `Db` interface** is defined with the minimal methods used by the implementations (`prepare/bind`, `batch`, etc.).
+3. **Cloudflare implementations** (`D1ProductRepository`, `D1OrderRepository`) implement `Db` (and thereby the repository interface) using their own D1 adaptation.
+4. **Endpoints** instantiate the repository without importing `cloudflare:workers`; they use a factory that returns the repo according to the environment.
+
+Concrete steps:
+
+- [ ] Add `interface Db { ... }` to `src/lib/db/interfaces.ts`.
+- [ ] Modify `src/lib/db/d1.ts` so repositories take `Db` in the constructor, not `D1Database`.
+- [ ] Create an adapter in `src/lib/db/index.ts` that returns a repo according to an environment flag (D1 today, future PostgreSQL/MySQL).
+
+**Benefits**: the backend can change without touching business logic; tests continue injecting mocks via the interface. **Current cost**: not yet done; the code is ready for the change when the project requires migration.

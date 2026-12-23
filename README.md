@@ -1,99 +1,97 @@
 # E-commerce PoC — Cloudflare Free Tier
 
-Un Proof of Concept de e-commerce 100% en Cloudflare ($0/mes).
+Proof of Concept 100% on Cloudflare ($0/month).
 
 ## Stack
 
 - **Framework:** Astro (SSR, `@astrojs/cloudflare`)
 - **UI:** Tailwind CSS + Vanilla TypeScript + Web Components
 - **Database:** Cloudflare D1 (SQLite)
-- **Storage:** Cloudflare R2 (imágenes de productos)
-- **Cart:** Client-side (`localStorage` + custom store en `src/lib/cart.ts`)
-- **TypeScript:** Estricto
-- **ORM:** No (raw SQL con prepared statements)
-- **Arquitectura:** Patrón Repositorio (interfaces + implementaciones)
+- **Storage:** Cloudflare R2 (product images)
+- **Cart:** Client-side (`localStorage` + custom store in `src/lib/cart.ts`)
+- **TypeScript:** Strict
+- **ORM:** None (raw SQL with prepared statements)
+- **Architecture:** Repository pattern (interfaces + implementations)
 
-## Propósito
+## Purpose
 
-Demostrar una arquitectura limpia y desacoplada para un e-commerce que:
+Demonstrate a clean and decoupled e-commerce that:
 
-- Corre en el tier gratuito de Cloudflare
-- Es fácil de intercambiar backends (D1 → PostgreSQL, R2 → S3)
-- Es testable (inyección de mocks en tests unitarios)
-- Tiene control de errores robusto en producción (sin leaks de stack trace al usuario)
+- Runs on the free Cloudflare tier
+- Is easy to swap backends (D1 → PostgreSQL, R2 → S3)
+- Is testable (mock injection in unit tests)
+- Has robust error handling in production (no stack trace leaks to the user)
 
-## Documentación
+## Documentation
 
-- [Patrón Repositorio](docs/repository-pattern.md)
-- [Precios & Monetización](docs/pricing.md)
-- [Plan de Ingresos Conjunto (con Jesús David)](docs/revenue-plan.md)
+- [Repository pattern](docs/repository-pattern.md)
+- [Pricing & Monetization](docs/pricing.md)
+- [Joint Revenue Plan (with Jesús David)](docs/revenue-plan.md)
 
-## Estructura del Proyecto
+## Project Structure
 
 ```
 src/
 ├── lib/
 │   ├── db/
-│   │   ├── interfaces.ts   → Contratos (ProductRepository, OrderRepository)
-│   │   └── d1.ts           → Implementaciones con Cloudflare D1
+│   │   ├── interfaces.ts   → Contracts (ProductRepository, OrderRepository)
+│   │   └── d1.ts           → Implementations with Cloudflare D1
 │   ├── storage/
-│   │   ├── interfaces.ts   → Contrato ImageStorage
-│   │   └── r2.ts           → Implementación con R2
-│   ├── cart.ts             → Estado del carrito (localStorage)
-│   └── cart.test.ts        → Tests unitarios del carrito (Vitest)
+│   │   ├── interfaces.ts   → ImageStorage contract
+│   │   └── r2.ts           → Implementation with R2
+│   ├── cart.ts             → Cart state (localStorage)
+│   └── cart.test.ts        → Cart unit tests (Vitest)
 ├── pages/
 │   ├── api/
 │   │   ├── health.ts          → Health check (D1 + R2)
-│   │   ├── checkout.ts        → POST /api/checkout (orden + items + stock en un batch D1)
+│   │   ├── checkout.ts        → POST /api/checkout (order + items + stock in one D1 batch)
 │   │   ├── orders/
 │   │   │   ├── index.ts       → GET /api/orders?email=
 │   │   │   └── [id]/
-│   │   │       └── cancel.ts  → PATCH /api/orders/:id/cancel (solo pending, repone stock)
+│   │   │       └── cancel.ts  → PATCH /api/orders/:id/cancel (only pending, restock)
 │   │   └── products/
-│   │       ├── index.ts       → Listado y creación de productos
-│   │       └── [id].ts        → Detalle, actualización y soft delete
+│   │       ├── index.ts       → Product listing and creation
+│   │       └── [id].ts        → Product detail, update, and soft delete
 │   ├── index.astro         → Landing
-│   ├── shop.astro          → Página catálogo
-│   ├── product.astro       → Página detalle producto
-│   ├── checkout.astro      → Página checkout (resumen client-side; formulario real en T9)
-│   ├── orders.astro        → Órdenes del cliente (buscar por email + cancelar)
-│   └── cart.astro          → Página carrito
-└── components/             → Componentes Astro
+│   ├── shop.astro          → Catalog page
+│   ├── product.astro       → Product detail page
+│   ├── checkout.astro      → Checkout page (client-side summary; real form in T9)
+│   ├── orders.astro        → Customer orders (search by email + cancel)
+│   └── cart.astro          → Cart page
+└── components/             → Astro components
     ├── ProductCard.astro
     └── Layout.astro
 ```
 
-## Funcionalidades Planificadas
+## Planned Features
 
 - [x] Health check endpoint (`/api/health`)
-- [x] Listado de productos (`GET /api/products`)
-- [x] Detalle de producto (`GET /api/products/:id`)
-- [x] Carrito client-side (localStorage)
-- [x] Checkout endpoint (`POST /api/checkout`) — valida stock, batch D1, total server-side, 409 `{product_id, available}`
-- [x] Listado y cancelación de órdenes (`GET /api/orders?email=`, `PATCH /api/orders/:id/cancel`, `/orders`) — cancelar solo `pending` y repone stock
-- [x] Páginas SSR (index, shop, product, cart, checkout, orders)
-- [ ] Web Components (product-card, cart-drawer, cart-icon) — product-card y layout listos; cart-drawer sin montar
-- [x] Manejo de errores production-safe en APIs (JSON `{status, message, error?}`)
+- [x] Product listing (`GET /api/products`)
+- [x] Product detail (`GET /api/products/:id`)
+- [x] Client-side cart (localStorage)
+- [x] Checkout endpoint (`POST /api/checkout`) — stock validation, D1 batch, server-side total, 409 `{product_id, available}`
+- [x] Order listing and cancellation (`GET /api/orders?email=`, `PATCH /api/orders/:id/cancel`, `/orders`) — cancel only `pending` and restock
+- [x] SSR pages (index, shop, product, cart, checkout, orders)
+- [ ] Web Components (product-card, cart-drawer, cart-icon) — product-card and layout ready; cart-drawer not mounted
+- [x] Production-safe error handling in APIs (JSON `{status, message, error?}`)
 
-````
-
-## Setup Rápido
+## Quick Setup
 
 ```bash
-# Instalar dependencias
+# Install dependencies
 npm install
 
-# Configurar Cloudflare
+# Configure Cloudflare
 npx wrangler d1 create ecommerce-poc
 wrangler r2 bucket create ecommerce-poc-images
 wrangler d1 execute ecommerce-poc --file migrations/20261214_001_initial.sql
 
-# Seed del catálogo demo (clothing + restaurant, idempotente)
+# Seed the demo catalog (clothing + restaurant, idempotent)
 wrangler d1 execute ecommerce-poc --local --file scripts/seed.sql
 
-# Ejecutar
+# Run
 npm run dev
-````
+```
 
 ## Health Check
 
@@ -101,6 +99,6 @@ npm run dev
 curl http://localhost:4321/api/health
 ```
 
-## Acerca de este PoC
+## About This PoC
 
-Este repositorio demuestra una arquitectura completa y profesional para un e-commerce en el tier gratuito de Cloudflare, con patrón repositorio para facilitar cambios futuros y control de errores sin mostrar detalles técnicos al usuario final.
+This repository demonstrates a complete and professional e-commerce architecture on the free Cloudflare tier, with a repository pattern to facilitate future changes and error control without exposing technical details to the end user.
