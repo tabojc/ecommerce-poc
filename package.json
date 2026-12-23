@@ -7,6 +7,7 @@
   },
   "scripts": {
     "dev": "astro dev",
+    "dev:bg": "astro dev --background",
     "build": "astro build",
     "preview": "astro preview",
     "astro": "astro",
@@ -16,12 +17,14 @@
     "test:e2e": "playwright test",
     "lint": "eslint .",
     "typecheck": "astro check",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
     "validate:migrations": "node --experimental-strip-types scripts/validate-migrations.ts",
     "prepare": "husky"
   },
   "dependencies": {
-    "@astrojs/cloudflare": "^14.4.9",
-    "astro": "^7.4.13",
+    "@astrojs/cloudflare": "^14.4.11",
+    "astro": "^7.5.2",
     "tailwindcss": "^4.3.5"
   },
   "devDependencies": {
@@ -42,6 +45,7 @@
     "husky": "^9.1.7",
     "jsdom": "^31.0.1",
     "prettier": "^3.10.1",
+    "prettier-plugin-astro": "^1.1.2",
     "typescript": "^6.0.3",
     "vitest": "^5.1.2"
   }

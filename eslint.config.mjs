@@ -33,6 +33,12 @@ export default [
   ...astro.configs.recommended,
   prettier,
   {
-    ignores: ['dist/**', '.astro/**', 'node_modules/**', '.wrangler/**', 'worker-configuration.d.ts'],
+    ignores: [
+      'dist/**',
+      '.astro/**',
+      'node_modules/**',
+      '.wrangler/**',
+      'worker-configuration.d.ts',
+    ],
   },
 ];

@@ -22,7 +22,9 @@ test.describe('/cart', () => {
     await expect(page.getByText('Tu carrito está vacío')).toBeVisible();
   });
 
-  test('renders seeded items, updates totals on quantity change/remove, and persists across reload', async ({ page }) => {
+  test('renders seeded items, updates totals on quantity change/remove, and persists across reload', async ({
+    page,
+  }) => {
     await seedCart(page, SEEDED_CART);
     await page.goto('/cart');
 

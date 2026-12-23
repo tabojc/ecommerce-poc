@@ -6,23 +6,23 @@
   "main": "@astrojs/cloudflare/entrypoints/server",
   "assets": {
     "binding": "ASSETS",
-    "directory": "./dist"
+    "directory": "./dist",
   },
   "d1_databases": [
     {
       "binding": "DB",
       "database_name": "ecommerce-poc",
-      "database_id": "REPLACE_WITH_D1_DATABASE_ID"
-    }
+      "database_id": "REPLACE_WITH_D1_DATABASE_ID",
+    },
   ],
   "r2_buckets": [
     {
       "binding": "IMAGES_BUCKET",
-      "bucket_name": "ecommerce-poc-images"
-    }
+      "bucket_name": "ecommerce-poc-images",
+    },
   ],
   "vars": {
     "SITE_URL": "http://localhost:4321",
-    "ENVIRONMENT": "development"
-  }
+    "ENVIRONMENT": "development",
+  },
 }

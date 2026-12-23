@@ -22,32 +22,41 @@ const DB = '/tmp/opencode/validate-migrations.db';
 // Timestamp of today's run (YYYYMMDD_HHMMSS)
 const TIMESTAMP = process.env.RUN_TIMESTAMP || '20261214_000000';
 const EXPECTED = {
-  tables: [
-    'products',
-    'orders',
-    'order_items',
-    'delivery_zones',
-    'order_status_history',
-  ],
+  tables: ['products', 'orders', 'order_items', 'delivery_zones', 'order_status_history'],
   orderColumns: [
-    'id', 'customer_name', 'customer_email', 'customer_phone', 'shipping_address',
-    'total', 'status', 'payment_provider', 'payment_id', 'created_at', 'updated_at',
-    'payment_method', 'payment_reference', 'order_type', 'delivery_address',
-    'delivery_zone_id', 'delivery_fee', 'notes',
+    'id',
+    'customer_name',
+    'customer_email',
+    'customer_phone',
+    'shipping_address',
+    'total',
+    'status',
+    'payment_provider',
+    'payment_id',
+    'created_at',
+    'updated_at',
+    'payment_method',
+    'payment_reference',
+    'order_type',
+    'delivery_address',
+    'delivery_zone_id',
+    'delivery_fee',
+    'notes',
   ],
   indexes: ['idx_orders_payment_reference', 'idx_orders_payment_method'],
 };
 
 function run(cmd: string): string {
   try {
-    return execSync(cmd, { stdio: ['pipe', 'pipe', 'pipe'] }).toString().trim();
+    return execSync(cmd, { stdio: ['pipe', 'pipe', 'pipe'] })
+      .toString()
+      .trim();
   } catch (e) {
     console.error(`CMD FAILED: ${cmd}`);
     console.error((e as Error).message);
     process.exit(1);
   }
 }
-
 
 function runSql(sql: string): string {
   return execSync(`sqlite3 ${DB}`, { input: sql, stdio: ['pipe', 'pipe', 'pipe'] })
@@ -69,7 +78,11 @@ function assert(cond: boolean, msg: string): void {
 }
 
 // Clean slate
-try { fs.unlinkSync(DB); } catch { /* ignore */ }
+try {
+  fs.unlinkSync(DB);
+} catch {
+  /* ignore */
+}
 
 // Apply migrations in order (timestamped names)
 applyMigration(`${ROOT}/migrations/20261214_001_initial.sql`);
