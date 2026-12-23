@@ -20,7 +20,10 @@ export class R2ImageStorage implements ImageStorage {
   async listObjects(prefix = '', limit = 100): Promise<R2ListResult> {
     const result = await this.bucket.list({ prefix, limit });
     return {
-      objects: result.objects.map((o: { key: string; size: number }) => ({ key: o.key, size: o.size })),
+      objects: result.objects.map((o: { key: string; size: number }) => ({
+        key: o.key,
+        size: o.size,
+      })),
       truncated: result.truncated,
     };
   }

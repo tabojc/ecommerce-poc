@@ -34,7 +34,8 @@ function parseCheckoutInput(body: unknown): CheckoutInput | null {
     shipping_address: typeof raw.shipping_address === 'string' ? raw.shipping_address : undefined,
     items,
     payment_method: raw.payment_method,
-    payment_reference: typeof raw.payment_reference === 'string' ? raw.payment_reference : undefined,
+    payment_reference:
+      typeof raw.payment_reference === 'string' ? raw.payment_reference : undefined,
   };
 }
 
