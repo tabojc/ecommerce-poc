@@ -74,7 +74,7 @@ S1. **Dedicated `/cart` page** — Reads from the client-side cart store (localS
 
 S2. **Real `POST /api/checkout`** — Receives `{ customer_name, customer_email, customer_phone?, shipping_address?, items: [{product_id, quantity}], payment_method, payment_reference? }`. Validates stock in D1. If insufficient: `409 {error:{product_id, available}}`. If OK: D1 transaction (batch) → `INSERT orders (status='pending', payment_method, payment_reference, total server-side)`, `INSERT order_items` with snapshot price, `UPDATE products SET stock = stock - ?`. Responds `201 {order_id, total}`. Do not clear cart on server.
 
-**Confirmed payment fields:** `payment_method` (pago_movil | zelle | cash) + `payment_reference` (required if electronic payment). Map to `orders.payment_method` and `orders.payment_reference` in schema. Do not use `payment_provider` / `payment_id` (old nomenclature in AGENTS.md G4).
+**Confirmed payment fields:** `payment_method` (pago_movil | zelle | transfer | tarjeta_debito | tarjeta_credito | cash) + `payment_reference` (required if electronic payment: `pago_movil`, `zelle`, `transfer`). For `transfer`, `payment_reference` is required (e.g., bank account number / transfer reference). Tarjeta methods (`tarjeta_debito`, `tarjeta_credito`) are treated as cash (status='pending') and the card type is noted in `orders.notes`. Map to `orders.payment_method` and `orders.payment_reference` in schema. Do not use `payment_provider` / `payment_id` (old nomenclature in AGENTS.md G4).
 
 **Migration:** `migrations/20261214_002_checkout_fields.sql` (created in T2) adds these columns. Legacy `payment_provider`/`payment_id` kept for backward compat.
 
@@ -124,11 +124,13 @@ S9. **Restaurant Checkout** (extend UI):
 - Detect vertical by product categories or tenant/config flag
 - Toggle "Delivery / Pickup"
 - If Delivery: zone selector (`delivery_zones`), adds `delivery_fee`
-- Payment method selector: `pago_movil | zelle | cash`
+- Payment method selector: `pago_movil | zelle | transfer | tarjeta_debito | tarjeta_credito | cash`
 - If `pago_movil`/`zelle`: required `payment_reference` + optional `payment_proof_url` (R2 upload)
+- If `transfer`: required `payment_reference` (e.g., bank transfer reference number)
+- If `tarjeta_debito`/`tarjeta_credito`: note the card type in `orders.notes` (e.g., "Tarjeta Visa ending in 1234"); status='pending' (treated as cash)
 - If `cash`: note "Cash on delivery"
 - On submit: `POST /api/checkout` with new fields (`payment_method`, `payment_reference`, `payment_proof_url?`)
-- Order created with: `status='payment_review'` if electronic payment (pago_movil/zelle), `status='pending'` if cash
+- Order created with: `status='payment_review'` if electronic payment (pago_movil/zelle/transfer), `status='pending'` if cash (tarjeta or efectivo)
 
 **Confirmed payment fields:** `payment_method` + `payment_reference` (see S2). The `payment_proof_url` field stored in `orders.notes` as JSON or dedicated field in future migration.
 
@@ -205,7 +207,7 @@ L7. [2026-12-15] **T4 completed (uncommitted)**: `scripts/seed.sql` (idempotent 
 
 L8. [2026-12-15] **T5 completed**: migration `003_restaurant.sql` validated end-to-end with `scripts/validate-migrations.ts` (all 3 migrations apply to a fresh SQLite DB; expected tables, orders columns and indexes asserted). The local D1 dev database was behind (001 only): applied `002_checkout_fields.sql` + `003_restaurant.sql` with `wrangler d1 execute --local` and verified orders now has `payment_method`, `payment_reference`, restaurant columns, plus `delivery_zones` and `order_status_history` tables with their indexes. No schema file changes were needed: 003 already existed and is correct. Added npm script `validate:migrations`.
 
----
+L9. [2026-12-23] Payment methods expanded: Added `transfer`, `tarjeta_debito`, `tarjeta_credito` as accepted `payment_method` values per S2/S9. Electronic methods (`pago_movil`, `zelle`, `transfer`) require `payment_reference`; tarjeta methods treated as cash (status='pending') with card type recorded in `orders.notes`. Frontend UI updated in T9 to include new selector options. Backend validation in `src/pages/api/checkout.ts` updated to accept new method values.
 
 ## Reported Discrepancies (filled after verification)
 
@@ -243,7 +245,7 @@ L8. [2026-12-15] **T5 completed**: migration `003_restaurant.sql` validated end-
 | `/admin/orders`                      | Page       | **T7**     | **200 post-T7** (auth required)                                               |
 | `GET /api/admin/orders?status=`      | API        | **T8**     | **200 post-T8** (auth required)                                               |
 | `PATCH /api/admin/orders/:id/status` | API        | **T8**     | **200 valid transition, 422 invalid**                                         |
-| Restaurant checkout flow             | Page + API | **T9**     | Creates `payment_review` (electronic) / `pending` (cash), adds `delivery_fee` |
+| Restaurant checkout flow             | Page + API | **T9**     | Creates `payment_review` (electronic: `pago_movil`, `zelle`, `transfer`) / `pending` (cash: `tarjeta_debito`, `tarjeta_credito`, `cash`), adds `delivery_fee` |
 
 **Gate 2 Complete Criteria:** All rows above + manual E2E client→operator→kitchen→delivered + history + stock OK.
 
