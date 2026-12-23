@@ -44,6 +44,7 @@ import Layout from '../../components/Layout.astro';
 
     const loginPanel = document.getElementById('login-panel')!;
     const ordersPanel = document.getElementById('orders-panel')!;
+    const ordersRoot = document.getElementById('orders-root')!;
 
     function showLogin() {
       loginPanel.hidden = false;
@@ -57,10 +58,10 @@ import Layout from '../../components/Layout.astro';
 
     function escapeHtml(value: string): string {
       return value
-        .replace(/&/g, '&')
-        .replace(/</g, '<')
-        .replace(/>/g, '>')
-        .replace(/"/g, '"')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
         .replace(/'/g, '&#39;');
     }
 
@@ -78,17 +79,21 @@ import Layout from '../../components/Layout.astro';
 
     function renderOrders(orders: OrderRow[]): string {
       const rows = orders
-        .map(
-          (order) => `
-          <tr data-order-id="${order.id}" class="hover:bg-gray-50">
-            <td class="px-6 py-4 text-gray-900 font-medium">#${order.id}</td>
-            <td class="px-6 py-4 text-gray-500 text-sm">${escapeHtml(order.customer_email)}</td>
-            <td class="px-6 py-4 text-gray-900 font-bold">${formatPrice(order.total)}</td>
-            <td class="px-6 py-4" data-status>
-              <span class="inline-flex px-2 py-1 rounded text-xs font-semibold bg-blue-100 text-blue-800">${escapeHtml(order.status)}</span>
-            </td>
-          </tr>`
-        )
+        .map((order) => {
+          return `
+            <tr data-order-id="${order.id}" class="hover:bg-gray-50">
+              <td class="px-6 py-4 text-gray-900 font-medium">#${order.id}</td>
+              <td class="px-6 py-4 text-gray-500 text-sm">${escapeHtml(order.customer_email)}</td>
+              <td class="px-6 py-4 text-gray-900 font-bold">${formatPrice(order.total)}</td>
+              <td class="px-6 py-4" data-status>
+                <span class="inline-flex px-2 py-1 rounded text-xs font-semibold bg-blue-100 text-blue-800">${escapeHtml(order.status)}</span>
+              </td>
+              <td class="px-6 py-4" data-actions>
+                ${renderActionButtons(order)}
+              </td>
+            </tr>
+          `;
+        })
         .join('');
 
       return `
@@ -101,6 +106,7 @@ import Layout from '../../components/Layout.astro';
                   <th class="px-6 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Cliente</th>
                   <th class="px-6 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Total</th>
                   <th class="px-6 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Estado</th>
+                  <th class="px-6 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Acciones</th>
                 </tr>
               </thead>
               <tbody class="divide-y divide-gray-100">${rows}</tbody>
@@ -109,33 +115,145 @@ import Layout from '../../components/Layout.astro';
         </div>`;
     }
 
+    function renderActionButtons(order: OrderRow): string {
+      const status = order.status;
+      const orderId = order.id;
+
+      if (status === 'payment_review') {
+        return `
+          <div class="flex gap-2">
+            <button
+              data-action="update-status"
+              data-to-status="paid"
+              data-order-id="${orderId}"
+              class="text-green-600 hover:text-green-700 font-medium text-sm px-2 py-1 bg-green-100 rounded"
+            >
+              Aprobar pago
+            </button>
+            <button
+              data-action="update-status"
+              data-to-status="rejected"
+              data-order-id="${orderId}"
+              data-requires-note="true"
+              class="text-red-600 hover:text-red-700 font-medium text-sm px-2 py-1 bg-red-100 rounded"
+            >
+              Rechazar pago
+            </button>
+          </div>
+        `;
+      }
+
+      if (status === 'paid') {
+        return `
+          <button
+            data-action="update-status"
+            data-to-status="in_kitchen"
+            data-order-id="${orderId}"
+            class="text-green-600 hover:text-green-700 font-medium text-sm px-2 py-1 bg-green-100 rounded"
+          >
+            Enviar a cocina
+          </button>
+        `;
+      }
+
+      if (status === 'in_kitchen') {
+        return `
+          <button
+            data-action="update-status"
+            data-to-status="ready"
+            data-order-id="${orderId}"
+            class="text-green-600 hover:text-green-700 font-medium text-sm px-2 py-1 bg-green-100 rounded"
+          >
+            Listo
+          </button>
+        `;
+      }
+
+      if (status === 'ready') {
+        return `
+          <button
+            data-action="update-status"
+            data-to-status="out_for_delivery"
+            data-order-id="${orderId}"
+            class="text-green-600 hover:text-green-700 font-medium text-sm px-2 py-1 bg-green-100 rounded"
+          >
+            En ruta
+          </button>
+          <button
+            data-action="update-status"
+            data-to-status="delivered"
+            data-order-id="${orderId}"
+            class="text-green-600 hover:text-green-700 font-medium text-sm px-2 py-1 bg-green-100 rounded"
+          >
+            Entregado
+          </button>
+        `;
+      }
+
+      if (status === 'out_for_delivery') {
+        return `
+          <button
+            data-action="update-status"
+            data-to-status="delivered"
+            data-order-id="${orderId}"
+            class="text-green-600 hover:text-green-700 font-medium text-sm px-2 py-1 bg-green-100 rounded"
+          >
+            Entregado
+          </button>
+        `;
+      }
+
+      return `<span class="text-gray-400 text-xs">—</span>`;
+    }
+
     async function loadOrders() {
-      const root = document.getElementById('orders-root')!;
-      root.innerHTML = renderMessage('Cargando órdenes...');
+      ordersRoot.innerHTML = renderMessage('Cargando órdenes...');
       try {
         const res = await fetch('/api/admin/orders?status=payment_review', {
           headers: {
-            Authorization: `Bearer ${localStorage.getItem('adminToken')}`
-          }
+            Authorization: `Bearer ${localStorage.getItem('adminToken')}`,
+          },
         });
         if (!res.ok) throw new Error('request failed');
         const { orders } = (await res.json()) as { orders: OrderRow[] };
-        root.innerHTML = orders.length === 0
-          ? renderMessage('No hay órdenes en esta fase')
-          : renderOrders(orders);
+        ordersRoot.innerHTML =
+          orders.length === 0
+            ? renderMessage('No hay órdenes en esta fase')
+            : renderOrders(orders);
       } catch {
-        root.innerHTML = renderMessage('No se pudieron cargar las órdenes');
+        ordersRoot.innerHTML = renderMessage('No se pudieron cargar las órdenes');
       }
     }
 
     async function validatePassword(password: string): Promise<boolean> {
-      // Test the password against the admin API by making a simple request
       const res = await fetch('/api/admin/orders?status=payment_review', {
         headers: {
-          Authorization: `Bearer ${password}`
-        }
+          Authorization: `Bearer ${password}`,
+        },
       });
       return res.status === 200;
+    }
+
+    async function updateOrderStatus(
+      orderId: number,
+      toStatus: string,
+      actor: string,
+      note?: string
+    ): Promise<boolean> {
+      const res = await fetch(`/api/admin/orders/${orderId}/status`, {
+        method: 'PATCH',
+        headers: {
+          Authorization: `Bearer ${localStorage.getItem('adminToken')}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ toStatus, actor, note: note ?? undefined }),
+      });
+      if (!res.ok) {
+        const errorText = await res.text().catch(() => '');
+        alert(`Error: ${errorText}`);
+        return false;
+      }
+      return true;
     }
 
     // Login handling
@@ -154,6 +272,37 @@ import Layout from '../../components/Layout.astro';
       localStorage.setItem('adminToken', password);
       showOrders();
       void loadOrders();
+    });
+
+    // Action button delegation
+    ordersRoot.addEventListener('click', async (event) => {
+      const target = event.target as HTMLElement | null;
+      const button = target?.closest('[data-action="update-status"]') as HTMLButtonElement | null;
+      if (!button) return;
+
+      const orderId = Number(button.getAttribute('data-order-id'));
+      const toStatus = button.getAttribute('data-to-status')!;
+      const requiresNote = button.getAttribute('data-requires-note') === 'true';
+
+      let note: string | undefined;
+      if (requiresNote) {
+        const input = prompt('Nota para el rechazo (opcional):');
+        note = input !== null ? input : undefined;
+      }
+
+      const confirmed = confirm(
+        `¿Cambiar la orden #${orderId} a ${toStatus.replace(/_/g, ' ')}?`
+      );
+      if (!confirmed) return;
+
+      button.disabled = true;
+      const success = await updateOrderStatus(orderId, toStatus, 'operator', note);
+      if (success) {
+        // Reload orders after successful transition
+        await loadOrders();
+      } else {
+        button.disabled = false;
+      }
     });
 
     // Initialize: show login
