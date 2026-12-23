@@ -3,7 +3,11 @@ import { createDbMock, type QueryResult } from '../../test/d1-mock';
 import { env } from '../../test/cloudflare-workers';
 
 import { GET as listProducts, POST as createProduct } from '../../pages/api/products/index';
-import { GET as getProduct, PUT as updateProduct, DELETE as deleteProduct } from '../../pages/api/products/[id]';
+import {
+  GET as getProduct,
+  PUT as updateProduct,
+  DELETE as deleteProduct,
+} from '../../pages/api/products/[id]';
 
 function useDb(handler?: (sql: string, params: unknown[]) => QueryResult) {
   const mock = createDbMock(handler);
@@ -11,7 +15,9 @@ function useDb(handler?: (sql: string, params: unknown[]) => QueryResult) {
   return mock;
 }
 
-function makeRequest(overrides: { method?: string; body?: unknown; headers?: Record<string, string> } = {}) {
+function makeRequest(
+  overrides: { method?: string; body?: unknown; headers?: Record<string, string> } = {}
+) {
   return new Request('http://localhost/api/products', {
     method: overrides.method || 'GET',
     body: overrides.body ? JSON.stringify(overrides.body) : undefined,
@@ -98,7 +104,11 @@ describe('PUT /api/products/:id', () => {
   it('returns 400 for a non-numeric id', async () => {
     const res = await updateProduct({
       params: { id: 'abc' },
-      request: makeRequest({ method: 'PUT', body: { name: 'X' }, headers: { Authorization: 'Bearer test-secret' } }),
+      request: makeRequest({
+        method: 'PUT',
+        body: { name: 'X' },
+        headers: { Authorization: 'Bearer test-secret' },
+      }),
     });
 
     expect(res.status).toBe(400);
@@ -109,7 +119,11 @@ describe('PUT /api/products/:id', () => {
 
     const res = await updateProduct({
       params: { id: '999' },
-      request: makeRequest({ method: 'PUT', body: { name: 'X' }, headers: { Authorization: 'Bearer test-secret' } }),
+      request: makeRequest({
+        method: 'PUT',
+        body: { name: 'X' },
+        headers: { Authorization: 'Bearer test-secret' },
+      }),
     });
 
     expect(res.status).toBe(404);
@@ -122,7 +136,11 @@ describe('PUT /api/products/:id', () => {
 
     const res = await updateProduct({
       params: { id: '1' },
-      request: makeRequest({ method: 'PUT', body: { name: 'Remera nueva' }, headers: { Authorization: 'Bearer test-secret' } }),
+      request: makeRequest({
+        method: 'PUT',
+        body: { name: 'Remera nueva' },
+        headers: { Authorization: 'Bearer test-secret' },
+      }),
     });
 
     const update = calls.find((c) => c.sql.includes('UPDATE products'));
@@ -190,7 +208,7 @@ describe('POST /api/products', () => {
 
   it('returns 401 without Authorization header', async () => {
     const res = await createProduct(
-      makeRequest({ method: 'POST', body: { name: 'Remera', price: 1000 } }),
+      makeRequest({ method: 'POST', body: { name: 'Remera', price: 1000 } })
     );
 
     expect(res.status).toBe(401);
@@ -198,7 +216,11 @@ describe('POST /api/products', () => {
 
   it('returns 400 when name or price is missing', async () => {
     const res = await createProduct(
-      makeRequest({ method: 'POST', body: { name: 'Remera' }, headers: { Authorization: 'Bearer test-secret' } }),
+      makeRequest({
+        method: 'POST',
+        body: { name: 'Remera' },
+        headers: { Authorization: 'Bearer test-secret' },
+      })
     );
 
     expect(res.status).toBe(400);
@@ -208,7 +230,11 @@ describe('POST /api/products', () => {
     const { calls } = useDb(() => ({ first: productRow }));
 
     const res = await createProduct(
-      makeRequest({ method: 'POST', body: { name: 'Remera', price: 1000, stock: 5, category: 'clothing' }, headers: { Authorization: 'Bearer test-secret' } }),
+      makeRequest({
+        method: 'POST',
+        body: { name: 'Remera', price: 1000, stock: 5, category: 'clothing' },
+        headers: { Authorization: 'Bearer test-secret' },
+      })
     );
 
     expect(calls[0].sql).toContain('INSERT INTO products');

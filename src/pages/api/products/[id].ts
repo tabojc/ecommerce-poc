@@ -33,7 +33,7 @@ export async function PUT({ params, request }: { params: { id: string }; request
       return jsonResponse({ status: 'error', message: 'Invalid product id' }, 400);
     }
 
-    const body = await request.json() as {
+    const body = (await request.json()) as {
       name?: string;
       description?: string | null;
       price?: number;
