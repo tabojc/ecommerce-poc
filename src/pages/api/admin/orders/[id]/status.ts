@@ -1,7 +1,11 @@
 import { env } from 'cloudflare:workers';
 import { D1OrderRepository } from '../../../../../lib/db/d1';
 import { OrderNotCancellableError } from '../../../../../lib/db/interfaces';
-import { InvalidOrderTransitionError, InvalidOrderActorError, VALID_TRANSITIONS } from '../../../../../lib/db/transitions';
+import {
+  InvalidOrderTransitionError,
+  InvalidOrderActorError,
+  VALID_TRANSITIONS,
+} from '../../../../../lib/db/transitions';
 
 function json(body: unknown, status: number): Response {
   return new Response(JSON.stringify(body), {
@@ -23,10 +27,7 @@ function requireAuth(request: Request): Response | null {
   return null;
 }
 
-export async function PATCH({
-  request,
-  params,
-}: { request: Request; params: { id: string } }) {
+export async function PATCH({ request, params }: { request: Request; params: { id: string } }) {
   const authError = requireAuth(request);
   if (authError) return authError;
 
@@ -55,7 +56,7 @@ export async function PATCH({
   if (!validActors.includes(actor)) {
     return json(
       { status: 'error', message: `Invalid actor. Valid: ${validActors.join(', ')}` },
-      422,
+      422
     );
   }
 
@@ -77,7 +78,7 @@ export async function PATCH({
           status: 'error',
           message: `Invalid transition: ${fromStatus} → ${toStatus}. Valid from ${fromStatus}: ${allowed?.join(', ') ?? 'none'}`,
         },
-        422,
+        422
       );
     }
 
