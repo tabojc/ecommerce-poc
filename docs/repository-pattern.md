@@ -80,6 +80,7 @@ Esto mantiene el código limpio y permite testear con mocks.
 ## Resumen
 
 El patrón repositorio es fundamental para:
+
 - ✅ Cambiar de D1 a otro backend sin tocar la lógica de negocio.
 - ✅ Testear con mocks (TDD).
 - ✅ Mantener el código limpio y enfocado.

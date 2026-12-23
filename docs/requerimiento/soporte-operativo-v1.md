@@ -4,18 +4,18 @@
 
 ## 1. Quién hace qué
 
-| Actividad | L1 — Jesus David | L2 — Juan |
-|---|---|---|
-| Atención al cliente por WhatsApp | ✅ | — |
-| Cambios de menú y precios | ✅ | — |
-| Dudas de uso del encargado | ✅ | — |
-| Verificar si un pedido llegó | ✅ | — |
-| Configuración de plugins | ❌ | ✅ |
-| Hosting, DNS, SSL | ❌ | ✅ |
-| Pasarelas de pago | ❌ | ✅ |
-| Base de datos | ❌ | ✅ |
-| Facturación fiscal | ❌ | ✅ |
-| Cambios de alcance | ❌ | ✅ (se cotiza) |
+| Actividad                        | L1 — Jesus David | L2 — Juan      |
+| -------------------------------- | ---------------- | -------------- |
+| Atención al cliente por WhatsApp | ✅               | —              |
+| Cambios de menú y precios        | ✅               | —              |
+| Dudas de uso del encargado       | ✅               | —              |
+| Verificar si un pedido llegó     | ✅               | —              |
+| Configuración de plugins         | ❌               | ✅             |
+| Hosting, DNS, SSL                | ❌               | ✅             |
+| Pasarelas de pago                | ❌               | ✅             |
+| Base de datos                    | ❌               | ✅             |
+| Facturación fiscal               | ❌               | ✅             |
+| Cambios de alcance               | ❌               | ✅ (se cotiza) |
 
 ---
 

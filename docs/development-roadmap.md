@@ -63,13 +63,13 @@
 
 ## Incremental Quick Wins (Bajo Riesgo de Regresión, Alto Valor)
 
-| # | Quick Win | Por qué | Cuándo |
-|---|-----------|---------|--------|
-| 1 | **ESLint + Prettier + Husky** | Evita patrones inválidos como `this.shadowRoot?.innerHTML = ...` | Hacer ahora |
-| 2 | **Vitest unit tests** | Para `src/lib/cart.ts` y métodos del repo de productos con D1 mock | Siguiente |
-| 3 | **GitHub Actions CI** | Build + lint + typecheck en PR; bloquear merge si falla | Siguiente |
-| 4 | **ADR + API doc** | Capturar decisiones Cloudflare/Repository; listar endpoints en README | Siguiente |
-| 5 | **Multi-tenancy schema** | Agregar `tenant_id` a tablas críticas (products, orders, etc.) | Después de aprobar PO |
+| #   | Quick Win                     | Por qué                                                               | Cuándo                |
+| --- | ----------------------------- | --------------------------------------------------------------------- | --------------------- |
+| 1   | **ESLint + Prettier + Husky** | Evita patrones inválidos como `this.shadowRoot?.innerHTML = ...`      | Hacer ahora           |
+| 2   | **Vitest unit tests**         | Para `src/lib/cart.ts` y métodos del repo de productos con D1 mock    | Siguiente             |
+| 3   | **GitHub Actions CI**         | Build + lint + typecheck en PR; bloquear merge si falla               | Siguiente             |
+| 4   | **ADR + API doc**             | Capturar decisiones Cloudflare/Repository; listar endpoints en README | Siguiente             |
+| 5   | **Multi-tenancy schema**      | Agregar `tenant_id` a tablas críticas (products, orders, etc.)        | Después de aprobar PO |
 
 ## Regression Guardrails (Mientras Espera Aprobación del Cliente)
 
@@ -87,4 +87,4 @@
 
 ---
 
-*Última actualización: 2026-11-25 — Ajustado a modelo SaaS multi-tenant (setup + mensualidad, sin entrega de código).*
+_Última actualización: 2026-11-25 — Ajustado a modelo SaaS multi-tenant (setup + mensualidad, sin entrega de código)._

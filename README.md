@@ -16,6 +16,7 @@ Un Proof of Concept de e-commerce 100% en Cloudflare ($0/mes).
 ## Propósito
 
 Demostrar una arquitectura limpia y desacoplada para un e-commerce que:
+
 - Corre en el tier gratuito de Cloudflare
 - Es fácil de intercambiar backends (D1 → PostgreSQL, R2 → S3)
 - Es testable (inyección de mocks en tests unitarios)
@@ -73,7 +74,8 @@ src/
 - [x] Páginas SSR (index, shop, product, cart, checkout, orders)
 - [ ] Web Components (product-card, cart-drawer, cart-icon) — product-card y layout listos; cart-drawer sin montar
 - [x] Manejo de errores production-safe en APIs (JSON `{status, message, error?}`)
-```
+
+````
 
 ## Setup Rápido
 
@@ -91,7 +93,7 @@ wrangler d1 execute ecommerce-poc --local --file scripts/seed.sql
 
 # Ejecutar
 npm run dev
-```
+````
 
 ## Health Check
 

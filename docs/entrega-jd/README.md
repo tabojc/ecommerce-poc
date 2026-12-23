@@ -2,11 +2,11 @@
 
 ## Qué mandar
 
-| Orden | Archivo | Para qué |
-|---|---|---|
-| 1 | `01-guion-reunion.md` | Que lo use en la reunión con el cliente |
-| 2 | `02-propuesta-diagnostico.md` | Hoja de una página para dejarle al cliente |
-| 3 | `03-acuerdo-colaboracion.md` | Comisión y soporte, para firmar antes del primer pago |
+| Orden | Archivo                       | Para qué                                              |
+| ----- | ----------------------------- | ----------------------------------------------------- |
+| 1     | `01-guion-reunion.md`         | Que lo use en la reunión con el cliente               |
+| 2     | `02-propuesta-diagnostico.md` | Hoja de una página para dejarle al cliente            |
+| 3     | `03-acuerdo-colaboracion.md`  | Comisión y soporte, para firmar antes del primer pago |
 
 ## Qué NO mandar
 
@@ -26,6 +26,7 @@
 ## Cómo presentarlo como borrador
 
 **Abierto (que lo cambie a gusto):**
+
 - Redacción del guion y las preguntas.
 - Orden de la reunión.
 - Ejemplos y frases.
@@ -33,6 +34,7 @@
 - Detalles operativos del soporte.
 
 **Cerrado (ya acordado):**
+
 - 50% del diagnóstico.
 - 28% de la implementación con primera línea.
 - 40% del soporte.
@@ -45,6 +47,7 @@
 ## Mensaje para mandar
 
 > JD, te paso tres cosas en **borrador** para que las revises y me digas qué cambiarías:
+>
 > 1. El guion para la reunión.
 > 2. La hoja del diagnóstico para el cliente.
 > 3. El acuerdo de comisión y soporte.

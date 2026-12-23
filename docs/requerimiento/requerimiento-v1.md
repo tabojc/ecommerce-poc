@@ -22,17 +22,17 @@
 
 ## 2. Alcance confirmado
 
-| Necesidad del cliente | Implicación técnica |
-|---|---|
-| Menú completo con platos y precios | CRUD de menú: categorías, fotos, disponibilidad |
-| Precio web distinto al precio del local | Precio por canal (campo separado o tabla de precios) |
+| Necesidad del cliente                                   | Implicación técnica                                             |
+| ------------------------------------------------------- | --------------------------------------------------------------- |
+| Menú completo con platos y precios                      | CRUD de menú: categorías, fotos, disponibilidad                 |
+| Precio web distinto al precio del local                 | Precio por canal (campo separado o tabla de precios)            |
 | Pedidos para llevar/delivery desde el teléfono o la web | Web responsive/PWA; checkout sin mesa; selector retiro/delivery |
-| Pago en línea | Pago Móvil, Zelle, Cashea y otros |
-| Una persona recibe, verifica y ordena los pedidos | Back office con cola de pedidos y estados |
-| Coordinación con cocina por orden de llegada | Vista de cocina / secuencia de preparación |
-| Coordinación de delivery | Asignación y seguimiento de entregas |
-| Registro automático de pagos en la web | Conciliación automática o semi-automática (ver riesgos) |
-| Sitio anterior bajo otra razón social | Relevar dominio, hosting, contenido y redes |
+| Pago en línea                                           | Pago Móvil, Zelle, Cashea y otros                               |
+| Una persona recibe, verifica y ordena los pedidos       | Back office con cola de pedidos y estados                       |
+| Coordinación con cocina por orden de llegada            | Vista de cocina / secuencia de preparación                      |
+| Coordinación de delivery                                | Asignación y seguimiento de entregas                            |
+| Registro automático de pagos en la web                  | Conciliación automática o semi-automática (ver riesgos)         |
+| Sitio anterior bajo otra razón social                   | Relevar dominio, hosting, contenido y redes                     |
 
 ---
 

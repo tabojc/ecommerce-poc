@@ -19,16 +19,16 @@ Son cosas distintas y no se negocian juntas. La venta es un evento único; la en
 
 ## 2. Cuatro estructuras, de menor a mayor compromiso
 
-| Modelo | Qué recibe Jesus David | Qué conserva Juan | Cuándo usarlo |
-|---|---|---|---|
-| **Comisión por cierre** | 26–28% de la implementación + 50% del diagnóstico + 40% del soporte, con primera línea | El producto, la marca y la segunda línea | Primer cliente |
-| **Revenue share** | 10–15% del recurrente de los clientes que trajo, 12 meses, con tope | El resto del recurrente y el producto | Si trae 3+ clientes en 90 días |
-| **Revendedor** | Compra a mayorista, vende a retail, se queda el margen y el soporte de primera línea | El producto, la marca y el soporte de segunda línea | Si quiere ser la cara visible |
-| **Sociedad** | 50/50 | 50% | Solo con capital, dedicación full-time y vesting de 4 años con cliff de 1 |
+| Modelo                  | Qué recibe Jesus David                                                                 | Qué conserva Juan                                   | Cuándo usarlo                                                             |
+| ----------------------- | -------------------------------------------------------------------------------------- | --------------------------------------------------- | ------------------------------------------------------------------------- |
+| **Comisión por cierre** | 26–28% de la implementación + 50% del diagnóstico + 40% del soporte, con primera línea | El producto, la marca y la segunda línea            | Primer cliente                                                            |
+| **Revenue share**       | 10–15% del recurrente de los clientes que trajo, 12 meses, con tope                    | El resto del recurrente y el producto               | Si trae 3+ clientes en 90 días                                            |
+| **Revendedor**          | Compra a mayorista, vende a retail, se queda el margen y el soporte de primera línea   | El producto, la marca y el soporte de segunda línea | Si quiere ser la cara visible                                             |
+| **Sociedad**            | 50/50                                                                                  | 50%                                                 | Solo con capital, dedicación full-time y vesting de 4 años con cliff de 1 |
 
 **Recomendación:** revendedor o comisión. El 50/50 solo si pone plata y tiempo completo, por escrito.
 
-**Frase para la conversación:** *"50/50 se gana con capital y tiempo completo, no con un contacto."*
+**Frase para la conversación:** _"50/50 se gana con capital y tiempo completo, no con un contacto."_
 
 ---
 
@@ -55,12 +55,12 @@ Si insisten en cerrar el proyecto completo:
 
 ## 4. Números para mañana
 
-| Concepto | Precio |
-|---|---|
-| Diagnóstico (descontable) | **$200** |
-| Paquete acotado: catálogo + WhatsApp + delivery, sin pagos ni KDS | **$800 fijo** |
-| Paquete completo: pagos, cocina, facturación | **$1.500–2.500** (cotización en 72 h) |
-| Soporte desde el mes 2 | **$80–120/mes** |
+| Concepto                                                          | Precio                                |
+| ----------------------------------------------------------------- | ------------------------------------- |
+| Diagnóstico (descontable)                                         | **$200**                              |
+| Paquete acotado: catálogo + WhatsApp + delivery, sin pagos ni KDS | **$800 fijo**                         |
+| Paquete completo: pagos, cocina, facturación                      | **$1.500–2.500** (cotización en 72 h) |
+| Soporte desde el mes 2                                            | **$80–120/mes**                       |
 
 **Si el cliente paga mañana:** cobrar el diagnóstico. No el proyecto.
 
@@ -89,6 +89,7 @@ Si insisten en cerrar el proyecto completo:
 ## 7. Lo que Juan gana igual
 
 Aunque Jesus David se quede con la relación, Juan gana con:
+
 - El diagnóstico pagado.
 - Los datos para cotizar.
 - El producto y el template que se reutiliza.

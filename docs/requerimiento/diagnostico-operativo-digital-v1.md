@@ -1,4 +1,5 @@
 # Assessment Operativo-Digital
+
 ## Diagnóstico de Ventas en Línea
 
 **Cliente:** ______________________
@@ -15,7 +16,7 @@
 > 5. **Este diagnóstico lleva tiempo de análisis.** No es un formulario: por eso lo hace el consultor y no se manda como tarea.
 >
 > **Duración:** 30–40 minutos.
-> **Instrucciones:** una opción por pregunta, salvo las marcadas *(varias)*. Si el entrevistado no sabe, marcar **N/S**: también es información.
+> **Instrucciones:** una opción por pregunta, salvo las marcadas _(varias)_. Si el entrevistado no sabe, marcar **N/S**: también es información.
 
 ---
 
@@ -46,17 +47,17 @@ A. Del cliente · B. De un tercero · C. De la agencia anterior · D. No tiene �
 **7. Quién paga el hosting**
 A. El cliente · B. Un tercero · C. Incluido en un plan · D. No sabe · E. N/S
 
-**8. Qué hacía bien el sitio anterior** *(varias)*
+**8. Qué hacía bien el sitio anterior** _(varias)_
 A. Menú · B. Pedidos · C. Reservas · D. Marca · E. Nada
 
-**9. Redes activas** *(varias)*
+**9. Redes activas** _(varias)_
 A. Instagram · B. WhatsApp Business · C. TikTok · D. Facebook · E. Ninguna
 
 ---
 
 ## Sección 3 — Canales y entrega
 
-**10. Canales de venta actuales** *(varias)*
+**10. Canales de venta actuales** _(varias)_
 A. Mostrador · B. Teléfono · C. WhatsApp · D. Web · E. Apps de delivery
 
 **11. ¿Venden para llevar hoy?**
@@ -77,7 +78,7 @@ A. Sí, es el core · B. Sí, secundario · C. No · D. A definir · E. N/S
 **16. ¿Los canales comparten menú y precios?**
 A. Sí, todo igual · B. Mismo menú, precios distintos · C. Menús distintos · D. No sabe · E. N/S
 
-**17. ¿Dónde cae cada pedido hoy?** *(varias)*
+**17. ¿Dónde cae cada pedido hoy?** _(varias)_
 A. Mostrador · B. WhatsApp · C. Llamada · D. App de delivery · E. Web
 
 **18. Modelo de entrega**
@@ -102,7 +103,7 @@ A. El cliente · B. Lo absorbe el local · C. Mixto · D. No aplica · E. N/S
 **23. Monedas**
 A. Solo bolívares · B. Solo dólares · C. Ambas · D. Ambas + crypto · E. N/S
 
-**24. Medios de pago** *(varias)*
+**24. Medios de pago** _(varias)_
 A. Pago Móvil · B. Transferencia · C. Zelle · D. Tarjeta · E. Efectivo / crypto
 
 **25. Quién valida el pago**
@@ -139,7 +140,7 @@ A. Máquina fiscal · B. Factura digital · C. Ninguna · D. No sabe · E. No ap
 **34. Inventario**
 A. En el sistema · B. En Excel · C. En cuaderno · D. No llevan · E. N/S
 
-**35. Qué manejan en Excel** *(varias)*
+**35. Qué manejan en Excel** _(varias)_
 A. Menú y precios · B. Ventas · C. Compras y costos · D. Nómina · E. Todo
 
 ---
@@ -225,6 +226,7 @@ A. Sí · B. No · C. A evaluar · D. No sabe · E. —
 ## Qué se entrega y qué no
 
 **Se entrega (Informe de Hallazgos, 2 páginas):**
+
 - Tres hallazgos con evidencia textual.
 - Tres riesgos del proyecto.
 - Canales a habilitar (pickup / delivery / consumo en local).
@@ -233,6 +235,7 @@ A. Sí · B. No · C. A evaluar · D. No sabe · E. —
 - Próximo paso: propuesta formal en 72 horas.
 
 **No se entrega:**
+
 - Este instrumento ni la clave de lectura.
 - El stack, los plugins ni la arquitectura propuesta.
 - El desglose de horas, alcance o tareas.
@@ -242,4 +245,4 @@ A. Sí · B. No · C. A evaluar · D. No sabe · E. —
 
 ---
 
-*Documento técnico: Assessment Operativo-Digital. Nombre comercial: Diagnóstico de Ventas en Línea. Uso exclusivo del consultor. Es un entregable profesional: se cobra y se descuenta de la implementación si el cliente avanza.*
+_Documento técnico: Assessment Operativo-Digital. Nombre comercial: Diagnóstico de Ventas en Línea. Uso exclusivo del consultor. Es un entregable profesional: se cobra y se descuenta de la implementación si el cliente avanza._
