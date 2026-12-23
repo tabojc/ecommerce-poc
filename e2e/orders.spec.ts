@@ -1,13 +1,27 @@
 import { test, expect } from '@playwright/test';
 
 const ORDERS = [
-  { id: 10, customer_email: 'ana@example.com', total: 2500, status: 'pending', created_at: '2026-12-15 10:00:00' },
-  { id: 11, customer_email: 'ana@example.com', total: 1000, status: 'paid', created_at: '2026-12-14 10:00:00' },
+  {
+    id: 10,
+    customer_email: 'ana@example.com',
+    total: 2500,
+    status: 'pending',
+    created_at: '2026-12-15 10:00:00',
+  },
+  {
+    id: 11,
+    customer_email: 'ana@example.com',
+    total: 1000,
+    status: 'paid',
+    created_at: '2026-12-14 10:00:00',
+  },
 ];
 
 test.describe('/orders', () => {
   test('lists orders by email and cancels only pending ones', async ({ page }) => {
-    await page.route(/\/api\/orders\?email=/, (route) => route.fulfill({ json: { orders: ORDERS } }));
+    await page.route(/\/api\/orders\?email=/, (route) =>
+      route.fulfill({ json: { orders: ORDERS } })
+    );
     await page.route('**/api/orders/10/cancel', (route) =>
       route.fulfill({ json: { status: 'ok', order: { ...ORDERS[0], status: 'cancelled' } } })
     );

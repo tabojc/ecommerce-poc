@@ -1,5 +1,6 @@
 # WORK PROMPT — Extend ecommerce-poc for Restaurant Vertical
-*Quick reference for future sessions. Copy/paste to agent with access to both paths.*
+
+_Quick reference for future sessions. Copy/paste to agent with access to both paths._
 
 ---
 
@@ -12,6 +13,7 @@
 **Business model:** Setup $800 + Monthly $149–199/mo (Growth — **range for negotiation with Jesús David**, base $149) + Split 55/45 (prevails over Tier A/B). See `docs/pricing.md` + `docs/revenue-plan.md`.
 
 **Confirmed decisions:**
+
 1. Monthly: range $149–199 (not fixed $149)
 2. AGENTS.md guardrail: **Current prompt = YES authorization** for real checkout (T2, T3)
 3. Payment fields: **`payment_method` + `payment_reference`** (not `payment_provider`/`payment_id`)
@@ -27,22 +29,22 @@
 
 2. **Verify actual state vs table:**
 
-| Component | Expected | Actual (confirm) |
-|---|---|---|
-| Landing `/` | ✅ Done | |
-| Catalog `/shop` | ✅ Done | |
-| Checkout `/checkout` | 🔄 UI mock | |
-| Cart `/cart` | ❌ 404 | |
-| `POST /api/checkout` | ⏳ Pending | |
-| Order listing + cancel | ⏳ Pending | |
-| Cart Store | ✅ Fixed | |
-| Tailwind v4 + layout | ✅ Done | |
-| ESLint + Prettier + Husky | ✅ Done | |
-| Tests | ❌ None | |
-| CI/CD | ❌ None | |
-| Operator panel/admin | ❌ Does not exist | |
-| Kitchen/delivery states | ❌ Do not exist | |
-| `payment_reference` field | ❌ Does not exist | |
+| Component                 | Expected          | Actual (confirm) |
+| ------------------------- | ----------------- | ---------------- |
+| Landing `/`               | ✅ Done           |                  |
+| Catalog `/shop`           | ✅ Done           |                  |
+| Checkout `/checkout`      | 🔄 UI mock        |                  |
+| Cart `/cart`              | ❌ 404            |                  |
+| `POST /api/checkout`      | ⏳ Pending        |                  |
+| Order listing + cancel    | ⏳ Pending        |                  |
+| Cart Store                | ✅ Fixed          |                  |
+| Tailwind v4 + layout      | ✅ Done           |                  |
+| ESLint + Prettier + Husky | ✅ Done           |                  |
+| Tests                     | ❌ None           |                  |
+| CI/CD                     | ❌ None           |                  |
+| Operator panel/admin      | ❌ Does not exist |                  |
+| Kitchen/delivery states   | ❌ Do not exist   |                  |
+| `payment_reference` field | ❌ Does not exist |                  |
 
 3. **Report discrepancies** (if any) + confirm stack/commands + present gate plan with commit estimation.
 
@@ -53,6 +55,7 @@
 ## Gates Summary (Strict Order)
 
 ### Gate 1 — Generic Base (T1–T4)
+
 - **T1** `src/pages/cart.astro` — dedicated cart page (Nano Stores, edit quantities, remove, checkout button)
 - **T2** Real `POST /api/checkout` — validate stock, D1 batch transaction, server-side total, **fields: `payment_method`, `payment_reference`**, no server-side cart clear
 - **T3** Order listing + cancel — `GET /api/orders?email=`, `PATCH /api/orders/:id/cancel` (only pending, restores stock), `/orders.astro`
@@ -60,6 +63,7 @@
 - **Verification:** `npm run build` + smoke `/,/shop,/cart,/checkout,/orders` 200 + manual E2E
 
 ### Gate 2 — Restaurant Layer (T5–T9)
+
 - **T5** `migrations/002_restaurant.sql` — order_type, delivery_zones, order_status_history (audit trail), canonical states
 - **T6** Extend OrderRepository — updateStatus+history, getStatusHistory, listByStatus, transitions.ts (transition map)
 - **T7** Operator panel `/admin/orders` — simple ADMIN_PASSWORD auth, table by state, actions approve/reject/send to kitchen/ready/deliver, expandable history
@@ -68,6 +72,7 @@
 - **Verification:** `npm run build` + smoke + full E2E client→operator→kitchen→delivered + history + stock OK
 
 ### Gate 3 — Quality + Deploy (T10–T13)
+
 - **T10** Vitest tests — cart.ts, OrderRepository (mock D1), transitions.ts — minimum 1 test/rule
 - **T11** CI/CD GitHub Actions — `.github/workflows/ci.yml` (build+lint+typecheck+test on PR)
 - **T12** Cloudflare Deploy — **requires human authorization** — wrangler deploy + migrations 001+002 + seed + health
@@ -116,14 +121,14 @@ npx wrangler deploy
 
 ## Complete Reference Files
 
-| File | Contains |
-|---|---|
-| `odd/tasks/restaurant-vertical.md` | Specs S1–S13, Tasks T1–T13, Log, verification commands, full guardrails |
-| `docs/session-summary.md` | Current state, gate plan, key files, next step |
-| `SUMMARY.md` | Full context for external LLM (purpose, architecture, state, direction, rules) |
-| `AGENTS.md` | Rules, 8-pillar roadmap, quick wins, gotchas |
-| `docs/pricing.md` | SaaS pricing model (source of truth) |
-| `docs/revenue-plan.md` | Plan with Jesús David, split 55/45 |
+| File                               | Contains                                                                       |
+| ---------------------------------- | ------------------------------------------------------------------------------ |
+| `odd/tasks/restaurant-vertical.md` | Specs S1–S13, Tasks T1–T13, Log, verification commands, full guardrails        |
+| `docs/session-summary.md`          | Current state, gate plan, key files, next step                                 |
+| `SUMMARY.md`                       | Full context for external LLM (purpose, architecture, state, direction, rules) |
+| `AGENTS.md`                        | Rules, 8-pillar roadmap, quick wins, gotchas                                   |
+| `docs/pricing.md`                  | SaaS pricing model (source of truth)                                           |
+| `docs/revenue-plan.md`             | Plan with Jesús David, split 55/45                                             |
 
 ---
 
@@ -133,4 +138,4 @@ npx wrangler deploy
 
 ---
 
-*Generated: 2026-12-07 | Based on full work prompt documented in `odd/tasks/restaurant-vertical.md`*
+_Generated: 2026-12-07 | Based on full work prompt documented in `odd/tasks/restaurant-vertical.md`_

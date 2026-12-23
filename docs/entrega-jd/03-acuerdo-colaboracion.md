@@ -19,11 +19,11 @@ El Comercial identifica, contacta y cierra clientes; realiza el relevamiento ini
 
 ## Comisión
 
-| Concepto | Porcentaje | Base de cálculo |
-|---|---|---|
-| Diagnóstico | **50%** | Sobre lo efectivamente cobrado |
-| Implementación | **28%** | Sobre lo efectivamente cobrado, pro-rata por tramo |
-| Soporte mensual | **40%** | Sobre la mensualidad cobrada |
+| Concepto        | Porcentaje | Base de cálculo                                    |
+| --------------- | ---------- | -------------------------------------------------- |
+| Diagnóstico     | **50%**    | Sobre lo efectivamente cobrado                     |
+| Implementación  | **28%**    | Sobre lo efectivamente cobrado, pro-rata por tramo |
+| Soporte mensual | **40%**    | Sobre la mensualidad cobrada                       |
 
 - La comisión se calcula sobre lo **cobrado**, no sobre lo facturado ni lo prometido.
 - Si el cliente no paga un tramo, no se paga comisión sobre ese tramo.
@@ -85,8 +85,8 @@ Por cliente, desde la firma hasta la finalización del soporte contratado.
 
 **Firmas**
 
-______________________  Fecha: __________
+______________________ Fecha: __________
 El Consultor
 
-______________________  Fecha: __________
+______________________ Fecha: __________
 El Comercial

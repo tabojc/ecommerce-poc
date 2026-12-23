@@ -1,5 +1,6 @@
 # DISCOVERY — Jesús David (Product Owner)
-*Completar ANTES de firmar. Respuestas honestas = negocio alineado.*
+
+_Completar ANTES de firmar. Respuestas honestas = negocio alineado._
 
 ---
 
@@ -212,26 +213,26 @@ R2: _______________________________________________________________
 > Confirmamos: leímos todas las respuestas del otro, discutimos desalineaciones, acordamos base para term sheet.
 
 **Technical Partner**  
-Nombre: _______________  Fecha: ___________  Firma: _______________
+Nombre: _______________ Fecha: ___________ Firma: _______________
 
 **Product Owner (Jesús David)**  
-Nombre: _______________  Fecha: ___________  Firma: _______________
+Nombre: _______________ Fecha: ___________ Firma: _______________
 
 ---
 
 ## ANEXO: TERM SHEET RÁPIDO (Completar post-discovery)
 
-| Término | Valor |
-|---------|-------|
-| Estructura | [ ] Socio Inversor  [ ] Comisionista Premium  [ ] Inversor Externo + Comisionista |
-| Capital (PO) | $__________ |
-| Equity (PO) | ____% (vesting 3a / cliff 1a) |
-| Comisión Setup | $____/cierre |
-| Override MRR | ____% (tope: ____ meses / ____x setup) |
-| Mínimo actividad | ____ demos/mes, ____ cierres/trim |
-| Exclusividad | Vertical: ________ | País: ________ | Meses: ____ |
-| SLA Técnico | Uptime ____% | Crítico ____h |
+| Término          | Valor                                                                           |
+| ---------------- | ------------------------------------------------------------------------------- |
+| Estructura       | [ ] Socio Inversor [ ] Comisionista Premium [ ] Inversor Externo + Comisionista |
+| Capital (PO)     | $__________                                                                     |
+| Equity (PO)      | ____% (vesting 3a / cliff 1a)                                                   |
+| Comisión Setup   | $____/cierre                                                                    |
+| Override MRR     | ____% (tope: ____ meses / ____x setup)                                          |
+| Mínimo actividad | ____ demos/mes, ____ cierres/trim                                               |
+| Exclusividad     | Vertical: ________                                                              | País: ________ | Meses: ____ |
+| SLA Técnico      | Uptime ____%                                                                    | Crítico ____h  |
 
 ---
 
-*v1.0 — 2026-12-07 — Confidencial entre socios.*
+_v1.0 — 2026-12-07 — Confidencial entre socios._

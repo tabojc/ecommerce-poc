@@ -67,7 +67,9 @@ import Layout from '../components/Layout.astro';
             <td class="px-6 py-4 text-gray-900 font-bold">${formatPrice(order.total)}</td>
             <td class="px-6 py-4" data-status>
               <span class="inline-flex px-2 py-1 rounded text-xs font-semibold ${
-                order.status === 'pending' ? 'bg-yellow-100 text-yellow-800' : 'bg-gray-100 text-gray-600'
+                order.status === 'pending'
+                  ? 'bg-yellow-100 text-yellow-800'
+                  : 'bg-gray-100 text-gray-600'
               }">${escapeHtml(order.status)}</span>
             </td>
             <td class="px-6 py-4">
@@ -108,7 +110,10 @@ import Layout from '../components/Layout.astro';
         const res = await fetch(`/api/orders?email=${encodeURIComponent(email)}`);
         if (!res.ok) throw new Error('request failed');
         const { orders } = (await res.json()) as { orders: OrderRow[] };
-        root.innerHTML = orders.length === 0 ? renderMessage('No hay órdenes para ese email') : renderOrders(orders);
+        root.innerHTML =
+          orders.length === 0
+            ? renderMessage('No hay órdenes para ese email')
+            : renderOrders(orders);
       } catch {
         root.innerHTML = renderMessage('No se pudieron cargar las órdenes');
       }
@@ -132,12 +137,16 @@ import Layout from '../components/Layout.astro';
       try {
         const res = await fetch(`/api/orders/${orderId}/cancel`, { method: 'PATCH' });
         if (!res.ok) throw new Error('cancel failed');
-        button.closest('tr')?.querySelector('[data-status]')?.replaceChildren(
-          Object.assign(document.createElement('span'), {
-            className: 'inline-flex px-2 py-1 rounded text-xs font-semibold bg-gray-100 text-gray-600',
-            textContent: 'cancelled',
-          })
-        );
+        button
+          .closest('tr')
+          ?.querySelector('[data-status]')
+          ?.replaceChildren(
+            Object.assign(document.createElement('span'), {
+              className:
+                'inline-flex px-2 py-1 rounded text-xs font-semibold bg-gray-100 text-gray-600',
+              textContent: 'cancelled',
+            })
+          );
         button.remove();
       } catch {
         button.disabled = false;

@@ -62,9 +62,9 @@
 
 ## 6. Fuentes
 
-- CommerceWeave, *Integrated eCommerce Discovery* (2026).
-- iWeb, *Ecommerce technical discovery: check the dependencies before the date* (marzo 2026).
-- TSD, *Three Discovery Questions That Reveal What Your E-Commerce Project Will Really Cost* (junio 2026).
-- Productboard, *AI Workflows for Product Discovery* (noviembre 2026).
-- SteerFlow, *AI Product Discovery Process* (octubre 2026).
-- Miro, *How AI Changed Product Discovery* (agosto 2026).
+- CommerceWeave, _Integrated eCommerce Discovery_ (2026).
+- iWeb, _Ecommerce technical discovery: check the dependencies before the date_ (marzo 2026).
+- TSD, _Three Discovery Questions That Reveal What Your E-Commerce Project Will Really Cost_ (junio 2026).
+- Productboard, _AI Workflows for Product Discovery_ (noviembre 2026).
+- SteerFlow, _AI Product Discovery Process_ (octubre 2026).
+- Miro, _How AI Changed Product Discovery_ (agosto 2026).

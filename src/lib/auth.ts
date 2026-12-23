@@ -31,14 +31,14 @@ export function requireAuth(request: Request, config: AuthConfig): Response | nu
     console.error(`Auth not configured: ${config.envKey} is not set`);
     return jsonResponse(
       { status: 'error', message: config.notConfiguredMessage ?? 'Auth not configured' },
-      500,
+      500
     );
   }
   const auth = request.headers.get('Authorization');
   if (!auth || auth !== `Bearer ${expected}`) {
     return jsonResponse(
       { status: 'error', message: config.unauthorizedMessage ?? 'Unauthorized' },
-      401,
+      401
     );
   }
   return null;

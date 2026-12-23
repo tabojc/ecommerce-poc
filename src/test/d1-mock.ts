@@ -13,7 +13,9 @@ type MockStatement = {
   run: () => Promise<{ success: true }>;
 };
 
-export function createDbMock(handler: (sql: string, params: unknown[]) => QueryResult = () => ({})) {
+export function createDbMock(
+  handler: (sql: string, params: unknown[]) => QueryResult = () => ({})
+) {
   const calls: { sql: string; params: unknown[] }[] = [];
 
   const record = (sql: string, params: unknown[]): QueryResult => {

@@ -42,6 +42,7 @@ All new behavior changes must follow **Test-Driven Development**:
 - **REFACTOR**: Improve code while tests stay green.
 
 Rules:
+
 - One test per requested business rule.
 - For every existing command/option touched, add a regression test proving previous behavior still holds.
 - Tests go through the public interface (API endpoints, exported functions), not internal details.

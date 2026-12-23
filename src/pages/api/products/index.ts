@@ -19,7 +19,7 @@ export async function POST(request: Request) {
   if (authError) return authError;
 
   try {
-    const body = await request.json() as {
+    const body = (await request.json()) as {
       name: string;
       description?: string;
       price: number;

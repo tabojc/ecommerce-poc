@@ -38,8 +38,8 @@ describe('cart.ts', () => {
       addToCart(product(2), 2);
       const cart = getCart();
       expect(cart).toHaveLength(2);
-      expect(cart.find(item => item.productId === 1)?.quantity).toBe(1);
-      expect(cart.find(item => item.productId === 2)?.quantity).toBe(2);
+      expect(cart.find((item) => item.productId === 1)?.quantity).toBe(1);
+      expect(cart.find((item) => item.productId === 2)?.quantity).toBe(2);
     });
 
     it('defaults quantity to 1 when not specified', () => {

@@ -1,4 +1,5 @@
 # Diagnóstico de Ventas en Línea
+
 ### Para restaurantes que quieren vender por web y WhatsApp
 
 ---

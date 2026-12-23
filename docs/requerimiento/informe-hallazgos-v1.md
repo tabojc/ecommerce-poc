@@ -1,4 +1,5 @@
 # Informe de Hallazgos
+
 ## Diagnóstico de Ventas en Línea
 
 **Preparado para:** ______________________
@@ -34,28 +35,28 @@ Impacto: _____
 
 ## 3. Riesgos del proyecto
 
-1. **_____** — probabilidad alta / media / baja. Mitigación: _____.
-2. **_____** — _____. Mitigación: _____.
-3. **_____** — _____. Mitigación: _____.
+1. **\_____** — probabilidad alta / media / baja. Mitigación: _____.
+2. **\_____** — _____. Mitigación: _____.
+3. **\_____** — _____. Mitigación: _____.
 
 ---
 
 ## 4. Canales a habilitar
 
-| Canal | Hoy | Recomendación |
-|---|---|---|
-| Retiro en local (pickup) | | |
-| Delivery propio | | |
-| Delivery de terceros | | |
-| Consumo en local | | |
+| Canal                    | Hoy | Recomendación |
+| ------------------------ | --- | ------------- |
+| Retiro en local (pickup) |     |               |
+| Delivery propio          |     |               |
+| Delivery de terceros     |     |               |
+| Consumo en local         |     |               |
 
 ---
 
 ## 5. Prioridades
 
-1. **_____** — impacto alto, esfuerzo bajo.
-2. **_____** — impacto alto, esfuerzo medio.
-3. **_____** — habilitante para las anteriores.
+1. **\_____** — impacto alto, esfuerzo bajo.
+2. **\_____** — impacto alto, esfuerzo medio.
+3. **\_____** — habilitante para las anteriores.
 
 ---
 

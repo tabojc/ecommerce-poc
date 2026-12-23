@@ -20,15 +20,15 @@ Legend: `[ ]` pending · `[~]` in progress · `[x]` done with evidence · `[!]` 
 
 ## Done (do not repeat)
 
-| Task | Delivery | Evidence |
-|---|---|---|
-| T1 · S1 | `/cart` page (edit qty, remove, go to checkout) | `src/pages/cart.astro` + 16 `cart.ts` tests |
-| T2 · S2 | Real `POST /api/checkout` (stock, server-side total, D1 batch) + migration 002 | `070920c` (PR #2) |
-| T3 · S3 | `GET /api/orders?email=`, `PATCH /api/orders/:id/cancel` (pending only, restores stock) + `/orders` | `cb3f83e` (PR #3) |
-| T4 · S4 | Idempotent multi-vertical seed (clothing 6 + restaurant 10) | `120b902` (PR #4) |
-| T5 · S5 | Migration 003 validated + `validate:migrations` | `a627dba` (PR #5) |
-| T11 · S11 | CI GitHub Actions (build + lint + typecheck + coverage, e2e on PR) | `.github/workflows/ci.yml` — need to confirm first green run on GitHub (P1-8) |
-| — | Current verification | `npm test` 58/58 (5 files) · `npm run test:e2e` 5/5 · lint/typecheck/build OK |
+| Task      | Delivery                                                                                            | Evidence                                                                      |
+| --------- | --------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
+| T1 · S1   | `/cart` page (edit qty, remove, go to checkout)                                                     | `src/pages/cart.astro` + 16 `cart.ts` tests                                   |
+| T2 · S2   | Real `POST /api/checkout` (stock, server-side total, D1 batch) + migration 002                      | `070920c` (PR #2)                                                             |
+| T3 · S3   | `GET /api/orders?email=`, `PATCH /api/orders/:id/cancel` (pending only, restores stock) + `/orders` | `cb3f83e` (PR #3)                                                             |
+| T4 · S4   | Idempotent multi-vertical seed (clothing 6 + restaurant 10)                                         | `120b902` (PR #4)                                                             |
+| T5 · S5   | Migration 003 validated + `validate:migrations`                                                     | `a627dba` (PR #5)                                                             |
+| T11 · S11 | CI GitHub Actions (build + lint + typecheck + coverage, e2e on PR)                                  | `.github/workflows/ci.yml` — need to confirm first green run on GitHub (P1-8) |
+| —         | Current verification                                                                                | `npm test` 58/58 (5 files) · `npm run test:e2e` 5/5 · lint/typecheck/build OK |
 
 ## P0 — Blocks delivering to a paying client
 
@@ -86,12 +86,12 @@ Legend: `[ ]` pending · `[~]` in progress · `[x]` done with evidence · `[!]` 
 
 ## Business Gates (AGENTS.md) — actual status
 
-| Gate | Status |
-|---|---|
-| G1 landing all-in-one | ✅ Done |
-| G2 `POST /api/checkout` | ✅ Done (T2, PR #2) |
-| G3 Orders + cancel | ✅ Done (T3, PR #3) |
-| G4 Real payments | 🔄 Partial: columns in schema; UI and reconciliation → P1-6 |
-| G5 Soft delete + `cancelled` | ✅ Done |
+| Gate                         | Status                                                      |
+| ---------------------------- | ----------------------------------------------------------- |
+| G1 landing all-in-one        | ✅ Done                                                     |
+| G2 `POST /api/checkout`      | ✅ Done (T2, PR #2)                                         |
+| G3 Orders + cancel           | ✅ Done (T3, PR #3)                                         |
+| G4 Real payments             | 🔄 Partial: columns in schema; UI and reconciliation → P1-6 |
+| G5 Soft delete + `cancelled` | ✅ Done                                                     |
 
 > Note: the "Checkout Flow — Planned Gates" section in `AGENTS.md` is outdated (G2/G3 show as pending). This TODO and the handoff are the current source of truth.

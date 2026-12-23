@@ -1,4 +1,5 @@
 # Guion de reunión — Jesus David
+
 ## Diagnóstico de Ventas en Línea (versión campo)
 
 > **Regla de oro: hoy no vendés. Hoy diagnosticás. La venta es el informe.**
@@ -66,13 +67,13 @@
 
 ## Si te preguntan…
 
-| Pregunta | Respuesta |
-|---|---|
-| ¿Cuánto sale? | "Depende de lo que encontremos. En 72 horas tenés el número por escrito." |
-| ¿Podés integrar X? | "Lo evalúo y te lo digo en la propuesta." |
-| ¿En cuánto tiempo? | "Depende del alcance. Va en la propuesta." |
-| ¿Y si no funciona? | "Por eso hacemos el diagnóstico primero." |
-| ¿Me lo hacés más barato? | "El alcance define el precio, no al revés." |
+| Pregunta                 | Respuesta                                                                 |
+| ------------------------ | ------------------------------------------------------------------------- |
+| ¿Cuánto sale?            | "Depende de lo que encontremos. En 72 horas tenés el número por escrito." |
+| ¿Podés integrar X?       | "Lo evalúo y te lo digo en la propuesta."                                 |
+| ¿En cuánto tiempo?       | "Depende del alcance. Va en la propuesta."                                |
+| ¿Y si no funciona?       | "Por eso hacemos el diagnóstico primero."                                 |
+| ¿Me lo hacés más barato? | "El alcance define el precio, no al revés."                               |
 
 ---
 

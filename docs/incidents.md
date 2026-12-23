@@ -7,12 +7,14 @@ Episodic memory for the project: what broke, why, and how it was fixed — plus 
 When closing a non-obvious fix, in the same commit as the fix. Also for architectural decisions that future maintainers need to understand.
 
 **Yes:**
+
 - A symptom that does not point to its cause.
 - A dependency, environment, or build problem.
 - An architectural decision with tradeoffs (especially when deviating from a standard pattern).
 - Something that will happen again and we want to recognise fast.
 
 **No:**
+
 - Typos, renames, formatting.
 - Anything already clear from reading the diff.
 
@@ -38,10 +40,12 @@ Entries go at the end, in chronological order.
 **Context:** Extending `orders` table for restaurant vertical (Gate 2, migration `003_restaurant.sql`). Canonical states include new values: `payment_review`, `in_kitchen`, `ready`, `out_for_delivery` — beyond the legacy `CHECK (status IN ('pending','paid','shipped','delivered','cancelled'))`.
 
 **Problem:** SQLite does not support `ALTER TABLE ... ALTER COLUMN` to modify a `CHECK` constraint. Options:
+
 - A) Recreate table with new CHECK (requires `PRAGMA foreign_keys=OFF`, copy data, drop old, rename — risky in D1 Worker environment, frictional for MVP).
 - B) Relax DB-level CHECK, validate in application layer (`transitions.ts` + unit tests).
 
 **Rationale for Option B:**
+
 - `transitions.ts` (created in T6) already owns canonical transition logic and validation.
 - Unit tests in T6, T7, T8, T9 cover every valid and invalid transition exhaustively.
 - DB-level CHECK can be properly added when migrating to PostgreSQL in Phase 2 (proper `ALTER TYPE`/`ALTER TABLE` support).
@@ -49,6 +53,7 @@ Entries go at the end, in chronological order.
 - Debt is bounded and documented: "Add CHECK at DB level when migrating to Postgres in Phase 2."
 
 **Resolution:**
+
 - Migration `003_restaurant.sql` documents this decision explicitly.
 - Legacy `CHECK (status IN ('pending','paid','shipped','delivered','cancelled'))` on `orders.status` remains unchanged.
 - New states (`payment_review`, `in_kitchen`, `ready`, `out_for_delivery`) validated exclusively in `src/lib/orders/transitions.ts`.
@@ -68,9 +73,31 @@ Entries go at the end, in chronological order.
 **Problem:** T2 would have to write to columns that don't exist until Gate 2 migration runs, or use legacy column names (`payment_provider`/`payment_id`) and rename later — both unclean.
 
 **Resolution:** Split into two migrations:
+
 - `002_checkout_fields.sql` (Gate 1, applied in T2): adds `payment_method`, `payment_reference` to `orders`. Keeps legacy `payment_provider`/`payment_id` for backward compatibility (nullable, unused).
 - `003_restaurant.sql` (Gate 2, applied in T5): adds restaurant-specific fields (`order_type`, `delivery_*`, `notes`), `delivery_zones`, `order_status_history`, documents CHECK constraint decision.
 
 **Status:** decided
 
 **Pending:** Future `004_cleanup.sql` post-MVP to drop legacy `payment_provider`/`payment_id` after all data migrated.
+
+---
+
+## 2026-12-22 — Order status CHECK expanded in migration 004
+
+**Context:** Migration `003_restaurant.sql` introduced restaurant statuses (`payment_review`, `in_kitchen`, `ready`, `out_for_delivery`, `rejected`) and declared them validated only in the application layer.
+
+**Problem:** The legacy `CHECK (status IN ('pending','paid','shipped','delivered','cancelled'))` from `001_initial.sql` remained on `orders.status`. SQLite rejected writes with any new status even when `transitions.ts` allowed the transition. Application-layer validation cannot bypass a database CHECK constraint.
+
+**Rationale:** D1 enforces foreign keys during migrations and does not permit `PRAGMA foreign_keys = OFF`, so a naive `DROP TABLE orders` would cascade-delete the child tables. The rebuild preserves child data explicitly.
+
+**Resolution:**
+
+- `migrations/20261222_004_orders_status_check.sql` rebuilds `orders` with the full canonical status list.
+- Dependent rows (`order_items`, `order_status_history`) are copied to backup tables, the child tables are dropped before the parent, and both are recreated and repopulated afterward.
+- Orders indexes and the `updated_at` trigger are recreated.
+- `scripts/validate-migrations.ts` now applies migrations 001-004 under foreign-key enforcement, asserts data preservation, accepts `in_kitchen`, and rejects an unknown status.
+
+**Status:** verified — `npm run validate:migrations` passes.
+
+**Pending:** none.
