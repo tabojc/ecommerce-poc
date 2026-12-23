@@ -27,7 +27,9 @@ describe('GET /api/orders', () => {
   it('returns 200 with the orders for that email', async () => {
     const { calls } = useDb(() => ({ results: [pendingOrder] }));
 
-    const res = await listOrders({ url: new URL('http://localhost/api/orders?email=ana%40example.com') });
+    const res = await listOrders({
+      url: new URL('http://localhost/api/orders?email=ana%40example.com'),
+    });
 
     expect(calls[0].params).toEqual(['ana@example.com']);
     expect(res.status).toBe(200);

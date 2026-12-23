@@ -1,9 +1,11 @@
 /**
  * Canonical order state transitions for the restaurant vertical.
  *
- * Flow (from migration 003_restaurant.sql):
- *   pending → payment_review → paid → in_kitchen → ready → out_for_delivery → delivered
- *                                                    ↘ cancelled | rejected
+ * MVP flow (manual payments, admin validates):
+ *   pending → paid → in_kitchen → ready → delivered              (pickup)
+ *                                      ↘ out_for_delivery → delivered (delivery)
+ *
+ * payment_review/rejected and shipped remain supported for legacy data/compatibility.
  *
  * Legacy states (from 001_initial.sql CHECK): pending, paid, shipped, delivered, cancelled
  * New restaurant states (validated in app layer only): payment_review, in_kitchen, ready, out_for_delivery
@@ -13,11 +15,11 @@
  */
 
 export const VALID_TRANSITIONS: Record<string, string[]> = {
-  pending: ['payment_review', 'cancelled'],
+  pending: ['paid', 'payment_review', 'cancelled'],
   payment_review: ['paid', 'rejected'],
   paid: ['in_kitchen', 'cancelled'],
   in_kitchen: ['ready', 'cancelled'],
-  ready: ['out_for_delivery', 'cancelled'],
+  ready: ['delivered', 'out_for_delivery', 'cancelled'],
   out_for_delivery: ['delivered', 'cancelled'],
   delivered: [],
   cancelled: [],
@@ -34,10 +36,10 @@ export class InvalidOrderTransitionError extends Error {
   constructor(
     public readonly orderId: number,
     public readonly fromStatus: string,
-    public readonly toStatus: string,
+    public readonly toStatus: string
   ) {
     super(
-      `Invalid order status transition for order ${orderId}: ${fromStatus} → ${toStatus}. Valid from ${fromStatus}: ${VALID_TRANSITIONS[fromStatus]?.join(', ') ?? 'none'}`,
+      `Invalid order status transition for order ${orderId}: ${fromStatus} → ${toStatus}. Valid from ${fromStatus}: ${VALID_TRANSITIONS[fromStatus]?.join(', ') ?? 'none'}`
     );
     this.name = 'InvalidOrderTransitionError';
   }
@@ -46,7 +48,7 @@ export class InvalidOrderTransitionError extends Error {
 export class InvalidOrderActorError extends Error {
   constructor(
     public readonly orderId: number,
-    public readonly actor: string,
+    public readonly actor: string
   ) {
     super(`Invalid actor for order ${orderId}: ${actor}. Valid actors: ${VALID_ACTORS.join(', ')}`);
     this.name = 'InvalidOrderActorError';
@@ -83,7 +85,7 @@ export function validateStatusChange(
   orderId: number,
   fromStatus: string,
   toStatus: string,
-  actor: string,
+  actor: string
 ): void {
   validateActor(actor, orderId);
   try {

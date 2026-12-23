@@ -14,11 +14,11 @@ import {
 describe('transitions.ts — canonical state machine', () => {
   describe('VALID_TRANSITIONS map', () => {
     it('defines the canonical restaurant flow', () => {
-      expect(VALID_TRANSITIONS.pending).toEqual(['payment_review', 'cancelled']);
+      expect(VALID_TRANSITIONS.pending).toEqual(['paid', 'payment_review', 'cancelled']);
       expect(VALID_TRANSITIONS.payment_review).toEqual(['paid', 'rejected']);
       expect(VALID_TRANSITIONS.paid).toEqual(['in_kitchen', 'cancelled']);
       expect(VALID_TRANSITIONS.in_kitchen).toEqual(['ready', 'cancelled']);
-      expect(VALID_TRANSITIONS.ready).toEqual(['out_for_delivery', 'cancelled']);
+      expect(VALID_TRANSITIONS.ready).toEqual(['delivered', 'out_for_delivery', 'cancelled']);
       expect(VALID_TRANSITIONS.out_for_delivery).toEqual(['delivered', 'cancelled']);
       expect(VALID_TRANSITIONS.delivered).toEqual([]);
       expect(VALID_TRANSITIONS.cancelled).toEqual([]);
@@ -38,19 +38,25 @@ describe('transitions.ts — canonical state machine', () => {
 
   describe('validateTransition', () => {
     it('allows valid transitions', () => {
+      expect(validateTransition('pending', 'paid')).toBe(true);
       expect(validateTransition('pending', 'payment_review')).toBe(true);
       expect(validateTransition('pending', 'cancelled')).toBe(true);
       expect(validateTransition('paid', 'in_kitchen')).toBe(true);
       expect(validateTransition('in_kitchen', 'ready')).toBe(true);
+      expect(validateTransition('ready', 'delivered')).toBe(true);
       expect(validateTransition('ready', 'out_for_delivery')).toBe(true);
       expect(validateTransition('out_for_delivery', 'delivered')).toBe(true);
     });
 
     it('rejects invalid transitions', () => {
-      expect(() => validateTransition('pending', 'paid')).toThrow(InvalidOrderTransitionError);
-      expect(() => validateTransition('pending', 'in_kitchen')).toThrow(InvalidOrderTransitionError);
+      expect(() => validateTransition('pending', 'in_kitchen')).toThrow(
+        InvalidOrderTransitionError
+      );
+      expect(() => validateTransition('ready', 'paid')).toThrow(InvalidOrderTransitionError);
       expect(() => validateTransition('paid', 'pending')).toThrow(InvalidOrderTransitionError);
-      expect(() => validateTransition('delivered', 'cancelled')).toThrow(InvalidOrderTransitionError);
+      expect(() => validateTransition('delivered', 'cancelled')).toThrow(
+        InvalidOrderTransitionError
+      );
       expect(() => validateTransition('cancelled', 'pending')).toThrow(InvalidOrderTransitionError);
     });
 
@@ -76,12 +82,13 @@ describe('transitions.ts — canonical state machine', () => {
 
   describe('validateStatusChange', () => {
     it('validates both transition and actor with orderId context', () => {
+      expect(() => validateStatusChange(10, 'pending', 'paid', 'operator')).not.toThrow();
       expect(() => validateStatusChange(10, 'pending', 'payment_review', 'operator')).not.toThrow();
       expect(() => validateStatusChange(10, 'pending', 'cancelled', 'customer')).not.toThrow();
     });
 
     it('throws InvalidOrderTransitionError with orderId for invalid transition', () => {
-      const attempt = () => validateStatusChange(42, 'pending', 'paid', 'operator');
+      const attempt = () => validateStatusChange(42, 'pending', 'in_kitchen', 'operator');
       expect(attempt).toThrow(InvalidOrderTransitionError);
       try {
         attempt();
@@ -89,7 +96,7 @@ describe('transitions.ts — canonical state machine', () => {
         expect(e).toBeInstanceOf(InvalidOrderTransitionError);
         expect((e as InvalidOrderTransitionError).orderId).toBe(42);
         expect((e as InvalidOrderTransitionError).fromStatus).toBe('pending');
-        expect((e as InvalidOrderTransitionError).toStatus).toBe('paid');
+        expect((e as InvalidOrderTransitionError).toStatus).toBe('in_kitchen');
       }
     });
 
@@ -122,7 +129,7 @@ describe('transitions.ts — canonical state machine', () => {
 
   describe('getValidNextStatuses', () => {
     it('returns valid next statuses for known states', () => {
-      expect(getValidNextStatuses('pending')).toEqual(['payment_review', 'cancelled']);
+      expect(getValidNextStatuses('pending')).toEqual(['paid', 'payment_review', 'cancelled']);
       expect(getValidNextStatuses('paid')).toEqual(['in_kitchen', 'cancelled']);
     });
 

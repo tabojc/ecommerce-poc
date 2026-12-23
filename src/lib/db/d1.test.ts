@@ -1,6 +1,10 @@
 import { describe, it, expect } from 'vitest';
 import { D1ProductRepository, D1OrderRepository } from './d1';
-import { InsufficientStockError, OrderNotCancellableError, type OrderStatusHistory } from './interfaces';
+import {
+  InsufficientStockError,
+  OrderNotCancellableError,
+  type OrderStatusHistory,
+} from './interfaces';
 import { InvalidOrderTransitionError, InvalidOrderActorError } from './transitions';
 import { createDbMock } from '../../test/d1-mock';
 
@@ -178,7 +182,8 @@ describe('D1OrderRepository', () => {
     it('creates order + items + stock updates in one batch with a server-side total', async () => {
       const { db, calls } = createDbMock((sql) => {
         if (sql.includes('FROM products')) return { results: productRows };
-        if (sql.includes('SELECT id AS order_id')) return { results: [{ order_id: 10, total: 450 }] };
+        if (sql.includes('SELECT id AS order_id'))
+          return { results: [{ order_id: 10, total: 450 }] };
         return {};
       });
       const repo = new D1OrderRepository(db);
@@ -242,7 +247,9 @@ describe('D1OrderRepository', () => {
     ];
 
     it('returns null when the order does not exist', async () => {
-      const { db } = createDbMock((sql) => (sql.includes('FROM orders') ? { first: undefined } : {}));
+      const { db } = createDbMock((sql) =>
+        sql.includes('FROM orders') ? { first: undefined } : {}
+      );
       const repo = new D1OrderRepository(db);
 
       expect(await repo.cancel(999)).toBeNull();
@@ -296,7 +303,9 @@ describe('D1OrderRepository', () => {
     const pendingOrder = { id: 10, status: 'pending', total: 2500 };
 
     it('returns null when the order does not exist', async () => {
-      const { db } = createDbMock((sql) => (sql.includes('FROM orders') ? { first: undefined } : {}));
+      const { db } = createDbMock((sql) =>
+        sql.includes('FROM orders') ? { first: undefined } : {}
+      );
       const repo = new D1OrderRepository(db);
 
       expect(await repo.updateStatus(999, 'payment_review', 'operator')).toBeNull();
@@ -308,10 +317,14 @@ describe('D1OrderRepository', () => {
       );
       const repo = new D1OrderRepository(db);
 
-      const attempt = repo.updateStatus(10, 'paid', 'operator'); // pending → paid is invalid
+      const attempt = repo.updateStatus(10, 'in_kitchen', 'operator'); // pending → in_kitchen is invalid
 
       await expect(attempt).rejects.toBeInstanceOf(InvalidOrderTransitionError);
-      await expect(attempt).rejects.toMatchObject({ orderId: 10, fromStatus: 'pending', toStatus: 'paid' });
+      await expect(attempt).rejects.toMatchObject({
+        orderId: 10,
+        fromStatus: 'pending',
+        toStatus: 'in_kitchen',
+      });
       expect(calls.every((c) => !c.sql.includes('INSERT INTO order_status_history'))).toBe(true);
       expect(calls.every((c) => !c.sql.includes('UPDATE orders'))).toBe(true);
     });
@@ -342,7 +355,13 @@ describe('D1OrderRepository', () => {
       expect(result).toEqual(updatedOrder);
 
       const historyInsert = calls.find((c) => c.sql.includes('INSERT INTO order_status_history'));
-      expect(historyInsert?.params).toEqual([10, 'pending', 'payment_review', 'Payment received', 'operator']);
+      expect(historyInsert?.params).toEqual([
+        10,
+        'pending',
+        'payment_review',
+        'Payment received',
+        'operator',
+      ]);
 
       const statusUpdate = calls.find((c) => c.sql.includes('UPDATE orders SET status'));
       expect(statusUpdate?.params).toEqual(['payment_review', 10]);
@@ -426,9 +445,33 @@ describe('D1OrderRepository', () => {
 
     it('returns history entries newest first with all fields', async () => {
       const historyRows: OrderStatusHistory[] = [
-        { id: 3, order_id: 10, from_status: 'ready', to_status: 'out_for_delivery', note: 'Driver assigned', actor: 'operator', created_at: '2026-12-01 12:00:00' },
-        { id: 2, order_id: 10, from_status: 'in_kitchen', to_status: 'ready', note: null, actor: 'kitchen', created_at: '2026-12-01 11:30:00' },
-        { id: 1, order_id: 10, from_status: 'paid', to_status: 'in_kitchen', note: 'Started cooking', actor: 'kitchen', created_at: '2026-12-01 11:00:00' },
+        {
+          id: 3,
+          order_id: 10,
+          from_status: 'ready',
+          to_status: 'out_for_delivery',
+          note: 'Driver assigned',
+          actor: 'operator',
+          created_at: '2026-12-01 12:00:00',
+        },
+        {
+          id: 2,
+          order_id: 10,
+          from_status: 'in_kitchen',
+          to_status: 'ready',
+          note: null,
+          actor: 'kitchen',
+          created_at: '2026-12-01 11:30:00',
+        },
+        {
+          id: 1,
+          order_id: 10,
+          from_status: 'paid',
+          to_status: 'in_kitchen',
+          note: 'Started cooking',
+          actor: 'kitchen',
+          created_at: '2026-12-01 11:00:00',
+        },
       ];
       const { db, calls } = createDbMock(() => ({ results: historyRows }));
       const repo = new D1OrderRepository(db);

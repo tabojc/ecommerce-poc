@@ -32,7 +32,9 @@ export class D1ProductRepository implements ProductRepository {
 
   async getByCategory(category: string): Promise<Product[]> {
     const result = await this.db
-      .prepare('SELECT * FROM products WHERE category = ? AND is_active = 1 ORDER BY created_at DESC')
+      .prepare(
+        'SELECT * FROM products WHERE category = ? AND is_active = 1 ORDER BY created_at DESC'
+      )
       .bind(category)
       .all();
     return result.results as unknown as Product[];
@@ -66,20 +68,20 @@ export class D1ProductRepository implements ProductRepository {
     return result as unknown as Product;
   }
 
-  async update(id: number, data: {
-    name?: string;
-    description?: string | null;
-    price?: number;
-    stock?: number;
-    image_url?: string | null;
-    image_r2_key?: string | null;
-    category?: string | null;
-    is_active?: number;
-  }): Promise<Product | null> {
-    const existing = await this.db
-      .prepare('SELECT * FROM products WHERE id = ?')
-      .bind(id)
-      .first();
+  async update(
+    id: number,
+    data: {
+      name?: string;
+      description?: string | null;
+      price?: number;
+      stock?: number;
+      image_url?: string | null;
+      image_r2_key?: string | null;
+      category?: string | null;
+      is_active?: number;
+    }
+  ): Promise<Product | null> {
+    const existing = await this.db.prepare('SELECT * FROM products WHERE id = ?').bind(id).first();
 
     if (!existing) return null;
 
@@ -111,30 +113,18 @@ export class D1ProductRepository implements ProductRepository {
       )
       .run();
 
-    const updated = await this.db
-      .prepare('SELECT * FROM products WHERE id = ?')
-      .bind(id)
-      .first();
+    const updated = await this.db.prepare('SELECT * FROM products WHERE id = ?').bind(id).first();
     return updated as unknown as Product | null;
   }
 
   async delete(id: number): Promise<Product | null> {
-    const existing = await this.db
-      .prepare('SELECT * FROM products WHERE id = ?')
-      .bind(id)
-      .first();
+    const existing = await this.db.prepare('SELECT * FROM products WHERE id = ?').bind(id).first();
 
     if (!existing) return null;
 
-    await this.db
-      .prepare('UPDATE products SET is_active = 0 WHERE id = ?')
-      .bind(id)
-      .run();
+    await this.db.prepare('UPDATE products SET is_active = 0 WHERE id = ?').bind(id).run();
 
-    const updated = await this.db
-      .prepare('SELECT * FROM products WHERE id = ?')
-      .bind(id)
-      .first();
+    const updated = await this.db.prepare('SELECT * FROM products WHERE id = ?').bind(id).first();
     return updated as unknown as Product | null;
   }
 }
@@ -151,8 +141,8 @@ export class D1OrderRepository implements OrderRepository {
     status?: string;
     payment_provider?: string;
     payment_id?: string;
-    payment_method?: string;      // NEW
-    payment_reference?: string;   // NEW
+    payment_method?: string; // NEW
+    payment_reference?: string; // NEW
   }): Promise<Order> {
     const status = data.status ?? 'pending';
     const result = await this.db
@@ -195,12 +185,17 @@ export class D1OrderRepository implements OrderRepository {
     const ids = [...quantities.keys()];
     const placeholders = ids.map(() => '?').join(', ');
     const rows = await this.db
-      .prepare(`SELECT id, price, stock FROM products WHERE id IN (${placeholders}) AND is_active = 1`)
+      .prepare(
+        `SELECT id, price, stock FROM products WHERE id IN (${placeholders}) AND is_active = 1`
+      )
       .bind(...ids)
       .all();
 
     const products = new Map(
-      (rows.results as unknown as { id: number; price: number; stock: number }[]).map((p) => [p.id, p]),
+      (rows.results as unknown as { id: number; price: number; stock: number }[]).map((p) => [
+        p.id,
+        p,
+      ])
     );
 
     let total = 0;
@@ -237,9 +232,13 @@ export class D1OrderRepository implements OrderRepository {
           .bind(line.product_id, line.quantity, line.price)
       ),
       ...lines.map((line) =>
-        this.db.prepare('UPDATE products SET stock = stock - ? WHERE id = ?').bind(line.quantity, line.product_id)
+        this.db
+          .prepare('UPDATE products SET stock = stock - ? WHERE id = ?')
+          .bind(line.quantity, line.product_id)
       ),
-      this.db.prepare('SELECT id AS order_id, total FROM orders WHERE id = (SELECT MAX(id) FROM orders)'),
+      this.db.prepare(
+        'SELECT id AS order_id, total FROM orders WHERE id = (SELECT MAX(id) FROM orders)'
+      ),
     ];
 
     // One D1 batch = one transaction: order + items + stock all commit or none do.
@@ -287,7 +286,9 @@ export class D1OrderRepository implements OrderRepository {
           )
           .bind(orderId, item.product_id, orderId)
       ),
-      this.db.prepare("UPDATE orders SET status = 'cancelled' WHERE id = ? AND status = 'pending'").bind(orderId),
+      this.db
+        .prepare("UPDATE orders SET status = 'cancelled' WHERE id = ? AND status = 'pending'")
+        .bind(orderId),
       this.db.prepare('SELECT * FROM orders WHERE id = ?').bind(orderId),
     ];
 
@@ -300,7 +301,12 @@ export class D1OrderRepository implements OrderRepository {
     return updated;
   }
 
-  async updateStatus(orderId: number, toStatus: string, actor: string, note?: string): Promise<Order | null> {
+  async updateStatus(
+    orderId: number,
+    toStatus: string,
+    actor: string,
+    note?: string
+  ): Promise<Order | null> {
     const order = (await this.db
       .prepare('SELECT * FROM orders WHERE id = ?')
       .bind(orderId)
