@@ -23,6 +23,7 @@ jobs:
     runs-on: ubuntu-latest
     env:
       NO_COLOR: '1'
+      FORCE_COLOR: ''
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -31,4 +32,4 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npx playwright install --with-deps chromium
-      - run: unset FORCE_COLOR && npm run test:e2e
+      - run: npm run test:e2e
