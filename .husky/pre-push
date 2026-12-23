@@ -1,6 +1,3 @@
-#!/usr/bin/env sh
-. "$(dirname -- "$0")/_/husky.sh"
-
 # Runs before push: full test suite + build must pass.
 # Prevents pushing broken code to remote.
 
