@@ -6,11 +6,11 @@
 
 ## Current Goal
 
-Extend ecommerce-poc for **restaurant vertical** (takeaway/delivery orders with Pago Móvil/Zelle/cash payment verification, kitchen + delivery coordination) without breaking generic vertical (clothing). Functional demo to close first restaurant client with Jesús David.
+Extend ecommerce-poc for **restaurant vertical** (takeaway/delivery orders with Mobile Payment/Zelle/cash payment verification, kitchen + delivery coordination) without breaking the generic vertical (clothing). Functional demo to close first restaurant client with Jesús David.
 
 ## Business Model (updated from `docs/pricing.md` + `docs/revenue-plan.md`)
 
-- **Setup one-time:** $800 (Starter)
+- **One-time setup:** $800 (Starter)
 - **Restaurant monthly:** $149–$199/mo (Growth — range for negotiation with Jesús David; base $149 = Growth in `pricing.md`)
 - **Split with Jesús David:** 55/45 (you 55, him 45) — prevails over intermediate Tier A/B in `revenue-plan.md`
 - **Target ARR 2026:** $30k SaaS + $5k consulting = $35k combined
@@ -51,7 +51,7 @@ Astro SSR + @astrojs/cloudflare + D1 (SQLite) + R2 + Tailwind v4 + Vanilla TS + 
 ## 8 Pillars (Software Factory)
 
 1. Testing (Vitest unit/integration/E2E, 80% coverage)
-2. Code Quality (ESLint+Prettier+Husky — ESLint y hooks listos; Prettier sin config)
+2. Code Quality (ESLint+Prettier+Husky — ESLint and hooks ready; Prettier without config)
 3. CI/CD (GitHub Actions build+lint+typecheck on PR)
 4. Architecture (central error handling, Zod, service layer, OpenAPI)
 5. Documentation (ADRs, API docs)
@@ -61,9 +61,9 @@ Astro SSR + @astrojs/cloudflare + D1 (SQLite) + R2 + Tailwind v4 + Vanilla TS + 
 
 ## Quick wins
 
-1. ESLint + Husky + commitlint — DONE (hooks activos); Prettier pendiente de config
+1. ESLint + Husky + commitlint — DONE (hooks active); Prettier pending config
 2. Vitest unit tests (cart.ts, repos with D1 mock) — pending (now: unit tests per task, not separate gate)
-3. GitHub Actions CI — workflow creado (`.github/workflows/ci.yml`), pendiente primer run en PR
+3. GitHub Actions CI — workflow created (`.github/workflows/ci.yml`), pending first run in PR
 4. ADR + API doc — pending
 
 ## Plan Gates (restaurant-vertical) — CORRECTED
@@ -80,29 +80,29 @@ Astro SSR + @astrojs/cloudflare + D1 (SQLite) + R2 + Tailwind v4 + Vanilla TS + 
 
 - T5: Migration `migrations/20261214_003_restaurant.sql` (order_type, delivery_zones, order_status_history audit trail)
 - T6: Extend OrderRepository (updateStatus + history, listByStatus, transitions.ts)
-- T7: Operator panel `/admin/orders` (auth simple ADMIN_PASSWORD, UI Vanilla TS, review UI estilo banking-reconciliation)
-- T8: API admin (`GET /api/admin/orders`, `PATCH /api/admin/orders/:id/status` + validación transiciones)
-- T9: Checkout restaurante (toggle delivery/pickup, zonas, pago_movil/zelle/efectivo, **`payment_method` + `payment_reference`**, status payment_review/pending)
-- **Verification:** `npm run build` + smoke + E2E completo cliente→operador→cocina→entregado + historial + stock OK
+- T7: Operator panel `/admin/orders` (auth simple ADMIN_PASSWORD, UI Vanilla TS, review UI banking-reconciliation style)
+- T8: API admin (`GET /api/admin/orders`, `PATCH /api/admin/orders/:id/status` + transition validation)
+- T9: Restaurant checkout (toggle delivery/pickup, zones, pago_movil/zelle/cash, **`payment_method` + `payment_reference`**, status payment_review/pending)
+- **Verification:** `npm run build` + smoke + E2E complete client→operator→kitchen→delivered + history + stock OK
 
-### Gate 3 — Calidad y deploy (T10–T13)
+### Gate 3 — Quality and deploy (T10–T13)
 
 - T10: **E2E integration test + coverage audit** (full flow client→operator→kitchen→delivery→delivered, coverage ≥80%)
-- T11: CI/CD GitHub Actions (`.github/workflows/ci.yml`: build+lint+typecheck+test en PR)
-- T12: Deploy Cloudflare (wrangler deploy + migrations 001+002+003 + seed + health) — **requiere autorización humana**
-- T13: `docs/demo-script.md` guión 5 min
-- **Verification:** `npm run build && npm run lint && npm test` + deploy exitoso + demo E2E sin errores
+- T11: CI/CD GitHub Actions (`.github/workflows/ci.yml`: build+lint+typecheck+test on PR)
+- T12: Deploy Cloudflare (wrangler deploy + migrations 001+002+003 + seed + health) — **requires human authorization**
+- T13: `docs/demo-script.md` 5-min script
+- **Verification:** `npm run build && npm run lint && npm test` + successful deploy + demo E2E without errors
 
-## Decisiones Críticas Documentadas (2026-12-07)
+## Critical Decisions Documented (2026-12-07)
 
-| #   | Decisión                                                                              | Documentada en                                                |
+| #   | Decision                                                                              | Documented in                                                |
 | --- | ------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
-| 1   | **Split migraciones**: 002_checkout_fields.sql (Gate 1) / 003_restaurant.sql (Gate 2) | `odd/tasks/restaurant-vertical.md`, `docs/incidents.md`       |
-| 2   | **TDD obligatorio**: unit tests en MISMO commit que implementación, no gate separado  | `AGENTS.md`, `odd/tasks/restaurant-vertical.md`               |
-| 3   | **SQLite CHECK constraint**: validado en capa app (`transitions.ts`), no en DB        | `migrations/20261214_003_restaurant.sql`, `docs/incidents.md` |
-| 4   | **Smoke checks explícitos**: tabla ruta×task, no checklist genérico                   | `odd/tasks/restaurant-vertical.md`                            |
+| 1   | **Split migrations**: 002_checkout_fields.sql (Gate 1) / 003_restaurant.sql (Gate 2) | `odd/tasks/restaurant-vertical.md`, `docs/incidents.md`       |
+| 2   | **TDD mandatory**: unit tests in SAME commit as implementation, no separate gate     | `AGENTS.md`, `odd/tasks/restaurant-vertical.md`               |
+| 3   | **SQLite CHECK constraint**: validated in app layer (`transitions.ts`), not in DB     | `migrations/20261214_003_restaurant.sql`, `docs/incidents.md` |
+| 4   | **Explicit smoke checks**: route×task matrix, not generic checklist                   | `odd/tasks/restaurant-vertical.md`                            |
 
-## Gate 1 Smoke Check Matrix (Explícito)
+## Gate 1 Smoke Check Matrix (Explicit)
 
 | Route                          | Type | Created by                   | Expected after Task                           |
 | ------------------------------ | ---- | ---------------------------- | --------------------------------------------- |
