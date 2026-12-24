@@ -8,6 +8,8 @@ const validBody = {
   customer_name: 'Ana',
   customer_email: 'ana@example.com',
   payment_method: 'pago_movil',
+  payment_reference: '1234',
+  order_type: 'pickup',
   items: [{ product_id: 1, quantity: 2 }],
 };
 

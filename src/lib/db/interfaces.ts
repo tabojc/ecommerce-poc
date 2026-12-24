@@ -62,7 +62,6 @@ export interface ProductRepository {
       is_active?: number;
     }
   ): Promise<Product | null>;
-  /** Soft delete: sets is_active = 0. Returns null when not found. */
   delete(id: number): Promise<Product | null>;
 }
 
@@ -97,13 +96,19 @@ export interface CheckoutInput {
   customer_phone?: string;
   shipping_address?: string;
   items: CheckoutItemInput[];
-  payment_method: string;
-  payment_reference?: string;
+  payment_method: string; // required
+  payment_reference?: string; // required for electronic methods
+  payment_proof_url?: string; // optional, for R2 upload
+  notes?: string; // for card type or cash note
+  order_type: 'pickup' | 'delivery'; // delivery toggle
+  delivery_zone_id?: number; // delivery zone id
+  delivery_fee?: number; // delivery fee
 }
 
 export interface CheckoutResult {
   order_id: number;
   total: number;
+  status: string;
 }
 
 export interface OrderStatusHistory {
@@ -132,7 +137,6 @@ export interface OrderRepository {
   getItemsByOrderId(orderId: number): Promise<OrderItem[]>;
   checkout(input: CheckoutInput): Promise<CheckoutResult>;
   listByEmail(email: string): Promise<Order[]>;
-  /** Returns null when the order does not exist. Throws OrderNotCancellableError when it is not pending. */
   cancel(orderId: number): Promise<Order | null>;
   /** Updates order status with audit trail. Returns null when the order does not exist. */
   updateStatus(

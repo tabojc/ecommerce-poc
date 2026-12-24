@@ -198,8 +198,35 @@ export class D1OrderRepository implements OrderRepository {
       ])
     );
 
+    // Determine status and notes based on payment method
+    const electronicMethods = ['pago_movil', 'zelle', 'transfer'];
+    const paymentMethod = input.payment_method;
+    const status = electronicMethods.includes(paymentMethod) ? 'payment_review' : 'pending';
+
+    let notes: string | undefined;
+    if (['tarjeta_debito', 'tarjeta_credito'].includes(paymentMethod)) {
+      notes = typeof input.notes === 'string' && input.notes.trim() ? input.notes.trim() : `Tarjeta ${paymentMethod}`;
+    } else if (paymentMethod === 'cash') {
+      notes = 'Cash on delivery';
+    } else if (paymentMethod === 'transfer') {
+      notes = `Transferencia referencia: ${input.payment_reference ?? ''}`;
+    }
+
+    let deliveryZoneId: number | undefined = undefined;
+    let deliveryFee = 0;
+    if (input.delivery_zone_id !== undefined && input.delivery_fee !== undefined) {
+      deliveryZoneId = input.delivery_zone_id;
+      deliveryFee = input.delivery_fee;
+    }
+
+    let paymentProofUrl: string | undefined = undefined;
+    if (typeof input.payment_proof_url === 'string' && input.payment_proof_url.trim()) {
+      paymentProofUrl = input.payment_proof_url.trim();
+    }
+
+    // Compute total and validate stock in one pass
     let total = 0;
-    const lines = [...quantities.entries()].map(([productId, quantity]) => {
+    const computedLines = [...quantities.entries()].map(([productId, quantity]) => {
       const product = products.get(productId);
       if (!product || product.stock < quantity) {
         throw new InsufficientStockError(productId, product?.stock ?? 0);
@@ -211,8 +238,11 @@ export class D1OrderRepository implements OrderRepository {
     const statements = [
       this.db
         .prepare(
-          `INSERT INTO orders (customer_name, customer_email, customer_phone, shipping_address, total, status, payment_method, payment_reference)
-           VALUES (?, ?, ?, ?, ?, 'pending', ?, ?)`
+          `INSERT INTO orders (
+            customer_name, customer_email, customer_phone, shipping_address,
+            total, status, payment_method, payment_reference,
+            payment_proof_url, notes, order_type, delivery_zone_id, delivery_fee
+          ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
         )
         .bind(
           input.customer_name,
@@ -220,10 +250,16 @@ export class D1OrderRepository implements OrderRepository {
           input.customer_phone ?? null,
           input.shipping_address ?? null,
           total,
+          status,
           input.payment_method,
-          input.payment_reference ?? null
+          input.payment_reference ?? null,
+          paymentProofUrl === undefined ? undefined : paymentProofUrl,
+          notes,
+          typeof input.order_type === 'string' ? input.order_type : 'pickup',
+          deliveryZoneId ?? null,
+          deliveryFee ?? 0
         ),
-      ...lines.map((line) =>
+      ...computedLines.map((line) =>
         this.db
           .prepare(
             `INSERT INTO order_items (order_id, product_id, quantity, price)
@@ -231,13 +267,11 @@ export class D1OrderRepository implements OrderRepository {
           )
           .bind(line.product_id, line.quantity, line.price)
       ),
-      ...lines.map((line) =>
-        this.db
-          .prepare('UPDATE products SET stock = stock - ? WHERE id = ?')
-          .bind(line.quantity, line.product_id)
+      ...computedLines.map((line) =>
+        this.db.prepare('UPDATE products SET stock = stock - ? WHERE id = ?').bind(line.quantity, line.product_id)
       ),
       this.db.prepare(
-        'SELECT id AS order_id, total FROM orders WHERE id = (SELECT MAX(id) FROM orders)'
+        'SELECT id AS order_id, total, status FROM orders WHERE id = (SELECT MAX(id) FROM orders)'
       ),
     ];
 
@@ -248,7 +282,7 @@ export class D1OrderRepository implements OrderRepository {
     if (!summary) {
       throw new Error('Checkout did not return an order summary');
     }
-    return summary;
+    return summary as CheckoutResult;
   }
 
   async listByEmail(email: string): Promise<Order[]> {

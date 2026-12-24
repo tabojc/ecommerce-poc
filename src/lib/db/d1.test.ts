@@ -3,6 +3,7 @@ import { D1ProductRepository, D1OrderRepository } from './d1';
 import {
   InsufficientStockError,
   OrderNotCancellableError,
+  type CheckoutInput,
   type OrderStatusHistory,
 } from './interfaces';
 import { InvalidOrderTransitionError, InvalidOrderActorError } from './transitions';
@@ -130,11 +131,12 @@ describe('D1OrderRepository', () => {
       customer_name: 'Ana',
       customer_email: 'ana@example.com',
       payment_method: 'pago_movil',
+      order_type: 'pickup' as const,
       items: [
         { product_id: 1, quantity: 2 },
         { product_id: 2, quantity: 1 },
       ],
-    };
+    } as CheckoutInput;
 
     it('rejects with InsufficientStockError when stock is insufficient and writes nothing', async () => {
       const { db, calls } = createDbMock((sql) =>
@@ -197,15 +199,21 @@ describe('D1OrderRepository', () => {
 
       const batchCalls = calls.slice(1);
       const orderInsert = batchCalls.find((c) => c.sql.includes('INSERT INTO orders'));
-      expect(orderInsert?.sql).toContain("'pending'");
+      expect(orderInsert?.params[5]).toBe('payment_review');
       expect(orderInsert?.params).toEqual([
         'Ana',
         'ana@example.com',
         null,
         null,
         450,
+        'payment_review',
         'pago_movil',
         '1234',
+        undefined,
+        undefined,
+        'pickup',
+        null,
+        0,
       ]);
 
       const itemInserts = batchCalls.filter((c) => c.sql.includes('INSERT INTO order_items'));
