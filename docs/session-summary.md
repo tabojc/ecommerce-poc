@@ -1,5 +1,9 @@
 # Session Summary — ecommerce-poc
 
+> **Histórico (2026-12-16).** Para el piloto de la pizzería, el plan vigente es
+> [`piloto-pizzeria/GATES.md`](piloto-pizzeria/GATES.md) (G0–G5). Este resumen
+> describe el plan T1–T13 anterior.
+
 **Date:** 2026-12-07 (re-verified 2026-12-15)
 **Branch:** dev
 **Latest commit:** 646f0d5 (local, 7 commits ahead of origin/dev)

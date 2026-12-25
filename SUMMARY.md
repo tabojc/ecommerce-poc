@@ -1,5 +1,9 @@
 # PROJECT SUMMARY — ecommerce-poc
 
+> **Histórico.** Para el piloto de la pizzería, el plan vigente es
+> [`docs/piloto-pizzeria/GATES.md`](docs/piloto-pizzeria/GATES.md) (G0–G5).
+> Este resumen describe el plan T1–T13 anterior.
+
 _Generated: 2026-12-07 | For: External LLM / New Team Member | Source: AGENTS.md + README.md + docs/_ + src/* + migrations/* + odd/tasks/layout-tailwind-fix.md + VERIFICATION 2026-12-07 + INCONSISTENCY RESOLUTIONS*
 
 ---

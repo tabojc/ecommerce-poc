@@ -96,21 +96,40 @@ pending → paid → in_kitchen → ready
 
 ## Estado técnico actual
 
-- T1–T6 y T8 están implementados y con tests.
-- El deploy, el panel de operador (T7) y el checkout real (T9) siguen pendientes.
-- El `CHECK` de `orders.status` ya fue corregido con la migración 004.
-- El menú todavía no tiene pantalla de administración y el checkout actual es un mock con un `alert`.
-- La máquina de estados ya acepta `pending → paid` y `ready → delivered`.
+- Base: `npm test` 115/115, `npm run lint` sin errores, `npm run typecheck` sin
+  errores, `npm run build` OK, `npm run test:e2e` 7/7 y
+  `npm run validate:migrations` OK.
+- G0: harness E2E en verde; cierre formal pendiente.
+- G1-T1: hecho.
+- G1-T2/G1-T3: hechos; checkout con orden `pending`, Pago
+  Móvil/Transferencia, datos reales del cliente, errores y confirmación.
+- G1-T4: el panel `/admin/orders` lista pedidos `pending`, tiene detalle con
+  historial y permite marcar `paid` y avanzar estados de retiro.
+- G2–G5: pendientes.
+- El menú todavía no tiene pantalla de administración.
 
-### Ajustes técnicos pendientes del primer bloque
+## Relación con el plan anterior
 
-- Extender `CheckoutInput`, `OrderRepository` y la API con `order_type`, `delivery_address`, `delivery_fee`, `notes`, comprobante de pago y referencia de recibo cuando corresponda.
-- Quitar la validación/descuento de stock del checkout y agregar disponibilidad/agotado.
-- Corregir la moneda del checkout: hoy formatea en ARS.
-- Implementar carga de comprobante y fotos en R2.
-- Implementar zona de delivery en checkout y panel admin.
-- Implementar pantalla de pedidos del admin con el flujo de estados.
-- Guardar tasa usada y total en Bs por pedido.
+- La cola T1–T13 y el S9 de `odd/tasks/restaurant-vertical.md` quedan como
+  historial; para el piloto rige [GATES.md](GATES.md).
+- El checkout S9/T9 se reparte entre G1 (checkout mínimo: `pending`, Pago
+  Móvil/Transferencia, datos del cliente) y G3 (delivery, zonas, fee, tasa
+  BCV, recibo y comprobante).
+- El checkout actual cumple G1; el intento anterior (`227f2d4`) quedó
+  reemplazado y su alcance de delivery/efectivo/`payment_review` se movió a
+  G3.
+
+## Pendientes de G1
+
+- E2E carrito → checkout → admin → retiro `delivered`.
+
+## Pendientes de G2/G3 (fuera de G1)
+
+- G2: disponibilidad/agotado, CRUD de catálogo/fotos y quitar stock del
+  checkout.
+- G3: zonas de delivery, fee, total con fee, tasa BCV, recibo y comprobante R2.
+- El checkout actual contiene adelantos de G3 que hay que mover o rehacer al
+  cerrar G3.
 
 ## Cronograma por gates
 

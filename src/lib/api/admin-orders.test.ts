@@ -3,6 +3,7 @@ import { createDbMock, type QueryResult } from '../../test/d1-mock';
 import { env } from '../../test/cloudflare-workers';
 
 import { GET as listAdminOrders } from '../../pages/api/admin/orders/index';
+import { GET as getAdminOrder } from '../../pages/api/admin/orders/[id]';
 import { PATCH as updateOrderStatus } from '../../pages/api/admin/orders/[id]/status';
 
 const pendingOrder = { id: 10, customer_email: 'ana@example.com', status: 'pending', total: 2500 };
@@ -134,6 +135,56 @@ describe('GET /api/admin/orders', () => {
     };
     expect(body.orders).toHaveLength(200);
     expect(body.limit).toBe(200);
+  });
+});
+
+describe('GET /api/admin/orders/:id', () => {
+  beforeEach(() => {
+    useDb();
+  });
+
+  it('returns 401 when Authorization header is missing', async () => {
+    const req = makeRequest();
+    const res = await getAdminOrder({ request: req, params: { id: '10' } });
+
+    expect(res.status).toBe(401);
+  });
+
+  it('returns 400 for a non-numeric id', async () => {
+    const req = makeRequest({ headers: { Authorization: 'Bearer test-secret' } });
+    const res = await getAdminOrder({ request: req, params: { id: 'abc' } });
+
+    expect(res.status).toBe(400);
+  });
+
+  it('returns 404 when the order does not exist', async () => {
+    useDb((sql) => {
+      if (sql.includes('SELECT * FROM orders WHERE id')) return { first: null };
+      return {};
+    });
+    const req = makeRequest({ headers: { Authorization: 'Bearer test-secret' } });
+    const res = await getAdminOrder({ request: req, params: { id: '999' } });
+
+    expect(res.status).toBe(404);
+  });
+
+  it('returns the order and its items', async () => {
+    const items = [
+      { id: 1, order_id: 10, product_id: 3, quantity: 2, price: 500, product_name: 'Pizza' },
+    ];
+    const { calls } = useDb((sql) => {
+      if (sql.includes('SELECT * FROM orders WHERE id')) return { first: pendingOrder };
+      if (sql.includes('FROM order_items')) return { results: items };
+      return {};
+    });
+    const req = makeRequest({ headers: { Authorization: 'Bearer test-secret' } });
+    const res = await getAdminOrder({ request: req, params: { id: '10' } });
+
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual({ order: pendingOrder, items });
+    expect(calls).toHaveLength(2);
+    expect(calls[0].params).toEqual([10]);
+    expect(calls[1].params).toEqual([10]);
   });
 });
 

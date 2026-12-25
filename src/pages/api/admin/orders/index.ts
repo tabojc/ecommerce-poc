@@ -1,7 +1,5 @@
 import { env } from 'cloudflare:workers';
 import { D1OrderRepository } from '../../../../lib/db/d1';
-import { OrderNotCancellableError } from '../../../../lib/db/interfaces';
-import { VALID_TRANSITIONS } from '../../../../lib/db/transitions';
 
 function json(body: unknown, status: number): Response {
   return new Response(JSON.stringify(body), {

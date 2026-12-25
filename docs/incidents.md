@@ -120,3 +120,34 @@ Entries go at the end, in chronological order.
 **Status:** verified — CI e2e job passes.
 
 ---
+
+## 2026-12-24 — Checkout insertaba en una columna inexistente (T9)
+
+**Context:** El commit `227f2d4` implementó el checkout de restaurante con
+delivery, efectivo, `payment_review`, comprobante y datos de cliente fijos.
+
+**Problem:** El `INSERT` de `D1OrderRepository.checkout` incluía
+`payment_proof_url`, pero ninguna migración 001–004 crea esa columna. Contra
+SQLite/D1 real, todo `POST /api/checkout` fallaba con
+`table orders has no column named payment_proof_url`. Los tests usaban un mock
+de D1 que no valida esquema, por lo que la suite seguía en verde.
+
+**Resolution:**
+
+- Se reapuntó el checkout al alcance G1: orden siempre `pending`, solo Pago
+  Móvil/Transferencia, `customer_name`, `customer_phone`, `customer_email`,
+  `payment_reference` obligatoria, sin delivery, efectivo, `payment_review`,
+  notas ni comprobante.
+- El `INSERT` usa solo columnas existentes.
+- Se agregó `src/lib/db/checkout.integration.test.ts`, que aplica las
+  migraciones 001–004 en SQLite real (`node:sqlite`) y ejecuta el checkout del
+  repositorio.
+- Se agregaron tests de API y E2E del formulario real, incluyendo errores y
+  confirmación.
+
+**Status:** verified — `npm test` 115/115, E2E 7/7, build/typecheck/lint OK.
+
+**Pending:** Cuando G3 agregue comprobante de pago, la columna y su migración
+deben ir juntas y cubrirse con el test de integración.
+
+---

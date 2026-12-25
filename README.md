@@ -55,7 +55,7 @@ src/
 │   ├── index.astro         → Landing
 │   ├── shop.astro          → Catalog page
 │   ├── product.astro       → Product detail page
-│   ├── checkout.astro      → Checkout page (client-side summary; real form in T9)
+│   ├── checkout.astro      → Checkout page (client-side summary; real form in G1-T3 of the pilot plan)
 │   ├── orders.astro        → Customer orders (search by email + cancel)
 │   └── cart.astro          → Cart page
 └── components/             → Astro components

@@ -34,6 +34,7 @@ export interface OrderItem {
   product_id: number;
   quantity: number;
   price: number;
+  product_name?: string | null;
 }
 
 export interface ProductRepository {
@@ -90,19 +91,15 @@ export interface CheckoutItemInput {
   quantity: number;
 }
 
+export type CheckoutPaymentMethod = 'pago_movil' | 'transfer';
+
 export interface CheckoutInput {
   customer_name: string;
   customer_email: string;
-  customer_phone?: string;
-  shipping_address?: string;
+  customer_phone: string;
   items: CheckoutItemInput[];
-  payment_method: string; // required
-  payment_reference?: string; // required for electronic methods
-  payment_proof_url?: string; // optional, for R2 upload
-  notes?: string; // for card type or cash note
-  order_type: 'pickup' | 'delivery'; // delivery toggle
-  delivery_zone_id?: number; // delivery zone id
-  delivery_fee?: number; // delivery fee
+  payment_method: CheckoutPaymentMethod;
+  payment_reference: string;
 }
 
 export interface CheckoutResult {
@@ -134,6 +131,7 @@ export interface OrderRepository {
     payment_method?: string; // NEW
     payment_reference?: string; // NEW
   }): Promise<Order>;
+  getById(orderId: number): Promise<Order | null>;
   getItemsByOrderId(orderId: number): Promise<OrderItem[]>;
   checkout(input: CheckoutInput): Promise<CheckoutResult>;
   listByEmail(email: string): Promise<Order[]>;
