@@ -174,3 +174,16 @@ Preconditions: `gh` authenticated, clean working tree, **explicit human approval
 
 Run the script only after the human says one of: "mergealo", "mergalo", "hacé el merge", "merge a dev", "sí, mergéalo".
 Not valid: "ok", "listo", "sí" without merge context, silence. When in doubt, ask before merging.
+
+## Idioma y documentación
+
+- Documentación técnica, decisiones de arquitectura, runbooks y `AGENTS.md`: **inglés** por defecto.
+- No crear ni extender documentación nueva en español.
+- UI del producto (etiquetas, botones, mensajes al cliente): idioma del cliente final (español para el piloto pizzería).
+- Si un archivo ya está en español y no lo tocamos, lo dejamos como está (regla Boy Scout incremental).
+
+## Regla Boy Scout incremental
+
+- Cada archivo que se modifica se deja ligeramente mejor: sin imports muertos, variables sin usar, comentarios incongruentes o mezcla de idiomas.
+- Si el archivo que tocamos estaba en español (docs de ingeniería), se traduce al inglés en el mismo commit.
+- No reescribir archivos enteros solo por limpieza (minimal scope).
