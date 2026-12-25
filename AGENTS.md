@@ -144,3 +144,33 @@ Format:
 - Then wait for explicit client (Jesus David) YES before implementing new functional flows (real checkout, payment, cancel).
 - While waiting: prioritize regression avoidance — keep existing pages/components green, run build + smoke check, document every change.
 - Implement quick wins freely; avoid touching core flows until client authorization.
+
+## Git / PR Merge Flow
+
+### Merges only via `gh pr merge`
+
+Never close a PR with a local `git merge` + push. Merges must go through GitHub CLI so that:
+
+1. The PR ends **MERGED** and linked to its merge commit.
+2. CI checks (`.github/workflows/ci.yml`: lint, typecheck, build, test) gate the merge.
+3. `--delete-branch` removes the remote branch automatically.
+
+### Convenience script: `scripts/merge-pr.sh`
+
+```bash
+scripts/merge-pr.sh <PR-number>
+```
+
+Steps:
+
+1. Verifies the PR is `OPEN` (aborts otherwise).
+2. Runs `gh pr merge <N> --merge --delete-branch`.
+3. `git checkout dev && git pull --ff-only origin dev`.
+4. Deletes the local feature branch if still present (`git branch -d`, safe delete only when merged).
+
+Preconditions: `gh` authenticated, clean working tree, **explicit human approval** before running.
+
+### Human approval gate
+
+Run the script only after the human says one of: "mergealo", "mergalo", "hacé el merge", "merge a dev", "sí, mergéalo".
+Not valid: "ok", "listo", "sí" without merge context, silence. When in doubt, ask before merging.
