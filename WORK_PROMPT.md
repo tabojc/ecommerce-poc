@@ -1,5 +1,9 @@
 # WORK PROMPT — Extend ecommerce-poc for Restaurant Vertical
 
+> **Histórico.** Para el piloto de la pizzería, el plan vigente es
+> [`docs/piloto-pizzeria/GATES.md`](docs/piloto-pizzeria/GATES.md) (G0–G5).
+> Este prompt describe el plan T1–T13 anterior.
+
 _Quick reference for future sessions. Copy/paste to agent with access to both paths._
 
 ---

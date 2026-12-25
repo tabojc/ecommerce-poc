@@ -40,9 +40,27 @@ import Layout from '../../components/Layout.astro';
   <script>
     interface OrderRow {
       id: number;
+      customer_name: string;
       customer_email: string;
+      customer_phone: string | null;
       total: number;
       status: string;
+      payment_method: string | null;
+      payment_reference: string | null;
+      order_type: string;
+    }
+
+    interface OrderItem {
+      id: number;
+      product_id: number;
+      quantity: number;
+      price: number;
+      product_name: string | null;
+    }
+
+    interface OrderDetail {
+      order: OrderRow;
+      items: OrderItem[];
     }
 
     interface OrderStatusHistoryEntry {
@@ -61,13 +79,13 @@ import Layout from '../../components/Layout.astro';
     const statusFilterContainer = document.getElementById('status-filter-container')!;
 
     function showLogin() {
-      loginPanel.hidden = false;
-      ordersPanel.hidden = true;
+      loginPanel.classList.remove('hidden');
+      ordersPanel.classList.add('hidden');
     }
 
     function showOrders() {
-      loginPanel.hidden = true;
-      ordersPanel.hidden = false;
+      loginPanel.classList.add('hidden');
+      ordersPanel.classList.remove('hidden');
     }
 
     function escapeHtml(value: string): string {
@@ -103,8 +121,20 @@ import Layout from '../../components/Layout.astro';
       pending: 'Pendiente',
     };
 
+    const PAYMENT_LABELS: Record<string, string> = {
+      pago_movil: 'Pago móvil',
+      transfer: 'Transferencia',
+    };
+
     function renderStatusTabs(activeStatus: string): string {
-      const statuses = ['payment_review', 'paid', 'in_kitchen', 'ready', 'out_for_delivery'];
+      const statuses = [
+        'pending',
+        'paid',
+        'in_kitchen',
+        'ready',
+        'out_for_delivery',
+        'delivered',
+      ];
       return `
         <div class="inline-flex rounded-md shadow-sm" role="tablist">
           ${statuses
@@ -134,7 +164,10 @@ import Layout from '../../components/Layout.astro';
           return `
             <tr data-order-id="${order.id}" class="hover:bg-gray-50">
               <td class="px-6 py-4 text-gray-900 font-medium">#${order.id}</td>
-              <td class="px-6 py-4 text-gray-500 text-sm">${escapeHtml(order.customer_email)}</td>
+              <td class="px-6 py-4 text-sm">
+                <div class="text-gray-900 font-medium">${escapeHtml(order.customer_name)}</div>
+                <div class="text-gray-500">${escapeHtml(order.customer_email)}</div>
+              </td>
               <td class="px-6 py-4 text-gray-900 font-bold">${formatPrice(order.total)}</td>
               <td class="px-6 py-4" data-status>
                 <span class="inline-flex px-2 py-1 rounded text-xs font-semibold bg-blue-100 text-blue-800">${escapeHtml(STATUS_LABELS[order.status] ?? order.status)}</span>
@@ -143,13 +176,22 @@ import Layout from '../../components/Layout.astro';
                 ${renderActionButtons(order)}
               </td>
               <td class="px-6 py-4">
-                <button
-                  data-action="view-history"
-                  data-order-id="${order.id}"
-                  class="text-brand-600 hover:text-brand-700 font-medium text-sm underline"
-                >
-                  Ver historial
-                </button>
+                <div class="flex gap-3">
+                  <button
+                    data-action="view-detail"
+                    data-order-id="${order.id}"
+                    class="text-brand-600 hover:text-brand-700 font-medium text-sm underline"
+                  >
+                    Ver detalle
+                  </button>
+                  <button
+                    data-action="view-history"
+                    data-order-id="${order.id}"
+                    class="text-brand-600 hover:text-brand-700 font-medium text-sm underline"
+                  >
+                    Ver historial
+                  </button>
+                </div>
               </td>
             </tr>`;
         })
@@ -178,6 +220,19 @@ import Layout from '../../components/Layout.astro';
     function renderActionButtons(order: OrderRow): string {
       const status = order.status;
       const orderId = order.id;
+
+      if (status === 'pending') {
+        return `
+          <button
+            data-action="update-status"
+            data-to-status="paid"
+            data-order-id="${orderId}"
+            class="text-green-600 hover:text-green-700 font-medium text-sm px-2 py-1 bg-green-100 rounded"
+            title="Marcar pago verificado"
+          >
+            Marcar pagado
+          </button>`;
+      }
 
       if (status === 'payment_review') {
         return `
@@ -231,8 +286,9 @@ import Layout from '../../components/Layout.astro';
       }
 
       if (status === 'ready') {
-        return `
-          <div class="flex gap-2">
+        const deliveryButton =
+          order.order_type === 'delivery'
+            ? `
             <button
               data-action="update-status"
               data-to-status="out_for_delivery"
@@ -241,7 +297,11 @@ import Layout from '../../components/Layout.astro';
               title="En ruta"
             >
               En ruta
-            </button>
+            </button>`
+            : '';
+        return `
+          <div class="flex gap-2">
+            ${deliveryButton}
             <button
               data-action="update-status"
               data-to-status="delivered"
@@ -308,6 +368,98 @@ import Layout from '../../components/Layout.astro';
         </div>`;
     }
 
+    function renderOrderDetailModal(detail: OrderDetail): string {
+      const { order, items } = detail;
+      const itemRows = items
+        .map(
+          (item) => `
+          <tr>
+            <td class="py-2 pr-4 text-gray-900">${escapeHtml(item.product_name ?? `Producto #${item.product_id}`)}</td>
+            <td class="py-2 pr-4 text-gray-500">${item.quantity}</td>
+            <td class="py-2 pr-4 text-gray-500">${formatPrice(item.price)}</td>
+            <td class="py-2 text-gray-900 font-medium">${formatPrice(item.price * item.quantity)}</td>
+          </tr>`
+        )
+        .join('');
+
+      return `
+        <div id="detail-modal-overlay" class="fixed inset-0 z-50 overflow-y-auto bg-black bg-opacity-50" role="dialog" aria-modal="true">
+          <div class="flex items-center justify-center min-h-screen p-4">
+            <div class="bg-white rounded-xl shadow-xl max-w-2xl w-full p-6">
+              <div class="flex justify-between items-center mb-4">
+                <h3 class="text-lg font-bold text-brand-600">Detalle de orden #${order.id}</h3>
+                <button
+                  id="close-detail-modal"
+                  type="button"
+                  class="text-gray-400 hover:text-gray-600 text-xl font-bold"
+                  aria-label="Cerrar"
+                >
+                  &times;
+                </button>
+              </div>
+
+              <dl class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
+                <div>
+                  <dt class="text-gray-500">Cliente</dt>
+                  <dd class="text-gray-900 font-medium">${escapeHtml(order.customer_name)}</dd>
+                </div>
+                <div>
+                  <dt class="text-gray-500">Teléfono</dt>
+                  <dd class="text-gray-900">${escapeHtml(order.customer_phone ?? '—')}</dd>
+                </div>
+                <div>
+                  <dt class="text-gray-500">Email</dt>
+                  <dd class="text-gray-900">${escapeHtml(order.customer_email)}</dd>
+                </div>
+                <div>
+                  <dt class="text-gray-500">Estado</dt>
+                  <dd class="text-gray-900">${escapeHtml(STATUS_LABELS[order.status] ?? order.status)}</dd>
+                </div>
+                <div>
+                  <dt class="text-gray-500">Método de pago</dt>
+                  <dd class="text-gray-900">${escapeHtml(
+                    (order.payment_method && PAYMENT_LABELS[order.payment_method]) ||
+                      order.payment_method ||
+                      '—'
+                  )}</dd>
+                </div>
+                <div>
+                  <dt class="text-gray-500">Referencia</dt>
+                  <dd class="text-gray-900">${escapeHtml(order.payment_reference ?? '—')}</dd>
+                </div>
+                <div>
+                  <dt class="text-gray-500">Tipo de orden</dt>
+                  <dd class="text-gray-900">${escapeHtml(order.order_type === 'delivery' ? 'Delivery' : 'Retiro')}</dd>
+                </div>
+                <div>
+                  <dt class="text-gray-500">Total</dt>
+                  <dd class="text-gray-900 font-bold">${formatPrice(order.total)}</dd>
+                </div>
+              </dl>
+
+              <div class="mt-6">
+                <h4 class="font-bold text-gray-900 mb-2">Productos</h4>
+                ${
+                  items.length === 0
+                    ? '<p class="text-gray-500 text-sm">Sin productos.</p>'
+                    : `<table class="w-full text-sm">
+                        <thead class="border-b border-gray-200 text-left text-gray-500">
+                          <tr>
+                            <th class="py-2 pr-4">Producto</th>
+                            <th class="py-2 pr-4">Cantidad</th>
+                            <th class="py-2 pr-4">Precio</th>
+                            <th class="py-2">Subtotal</th>
+                          </tr>
+                        </thead>
+                        <tbody class="divide-y divide-gray-100">${itemRows}</tbody>
+                      </table>`
+                }
+              </div>
+            </div>
+          </div>
+        </div>`;
+    }
+
     async function loadOrders(filterStatus: string) {
       ordersRoot.innerHTML = renderMessage('Cargando órdenes...');
       try {
@@ -360,8 +512,40 @@ import Layout from '../../components/Layout.astro';
       }
     }
 
+    async function loadOrderDetail(orderId: number): Promise<void> {
+      try {
+        const res = await fetch(`/api/admin/orders/${orderId}`, {
+          headers: {
+            Authorization: `Bearer ${localStorage.getItem('adminToken')}`,
+          },
+        });
+        if (!res.ok) throw new Error('request failed');
+        const detail = (await res.json()) as OrderDetail;
+        const overlay = document.createElement('div');
+        overlay.innerHTML = renderOrderDetailModal(detail);
+        document.body.appendChild(overlay.firstElementChild!);
+
+        const closeBtn = document.getElementById('close-detail-modal');
+        if (closeBtn) {
+          closeBtn.addEventListener('click', () => {
+            const modal = document.getElementById('detail-modal-overlay');
+            if (modal) modal.remove();
+          });
+        }
+
+        const modalOverlay = document.getElementById('detail-modal-overlay');
+        if (modalOverlay) {
+          modalOverlay.addEventListener('click', (event) => {
+            if (event.target === modalOverlay) modalOverlay.remove();
+          });
+        }
+      } catch {
+        alert('No se pudo cargar el detalle');
+      }
+    }
+
     async function validatePassword(password: string): Promise<boolean> {
-      const res = await fetch('/api/admin/orders?status=payment_review', {
+      const res = await fetch('/api/admin/orders?status=pending', {
         headers: {
           Authorization: `Bearer ${password}`,
         },
@@ -406,7 +590,7 @@ import Layout from '../../components/Layout.astro';
 
       localStorage.setItem('adminToken', password);
       showOrders();
-      void loadOrders('payment_review');
+      void loadOrders('pending');
     });
 
     // Status tab click delegation
@@ -423,6 +607,14 @@ import Layout from '../../components/Layout.astro';
     // Action + history button delegation
     ordersRoot.addEventListener('click', async (event) => {
       const target = event.target as HTMLElement | null;
+
+      // Detail modal
+      const detailButton = target?.closest('[data-action="view-detail"]') as HTMLButtonElement | null;
+      if (detailButton) {
+        const orderId = Number(detailButton.getAttribute('data-order-id'));
+        await loadOrderDetail(orderId);
+        return;
+      }
 
       // History modal
       const historyButton = target?.closest('[data-action="view-history"]') as HTMLButtonElement | null;
@@ -456,7 +648,7 @@ import Layout from '../../components/Layout.astro';
       if (success) {
         // Reload with current active tab
         const activeTab = statusFilterContainer.querySelector('[aria-selected="true"]');
-        const activeStatus = activeTab?.getAttribute('data-status') ?? 'payment_review';
+        const activeStatus = activeTab?.getAttribute('data-status') ?? 'pending';
         await loadOrders(activeStatus);
       } else {
         button.disabled = false;

@@ -1,22 +1,37 @@
 # Piloto pizzería — plan por gates, TDD y validación
 
-**Versión:** 0.1  
-**Fecha:** 2026-12-22  
+**Versión:** 0.2  
+**Fecha:** 2026-12-24  
 **Alcance de producto:** [README](README.md)  
 **Fuente de verdad del orden de trabajo:** este documento  
-**Estado:** G1-T1 implementado; G0 pendiente por el harness E2E; resto pendiente
+**Estado:** G0 con E2E en verde (cierre formal pendiente); G1-T1–G1-T3 hechos; G1-T4 hecho (pendiente cierre formal); G1-T5 pendiente; G2–G5 pendientes
 
 > Este plan reemplaza, para el piloto de la pizzería, el orden T1–T13 de
 > `odd/tasks/restaurant-vertical.md` y la cola de `TODO.md` del producto
 > anterior. Esos documentos pueden seguir existiendo como historial, pero no
 > son la cola de este piloto.
 
+## Decisión de alcance (2026-12-24)
+
+- El S9/T9 histórico de `odd/tasks/restaurant-vertical.md` queda reemplazado por
+  **G1-T2/G1-T3** (contrato y UI del checkout) y **G3** (delivery, zonas, fee,
+  tasa BCV, recibo y comprobante).
+- El commit `227f2d4` no cierra T9 ni ningún gate: mezcla alcance de G1 y G3,
+  incluye efectivo y `payment_review` (excluidos del MVP) y tiene un bloqueo
+  P0 porque inserta en `orders.payment_proof_url`, columna que no existe en las
+  migraciones 001–004.
+- El checkout se reimplementó según G1: orden siempre `pending`, solo Pago
+  Móvil/Transferencia, datos reales del cliente y sin delivery, efectivo,
+  `payment_review` ni comprobante.
+- Se reubica así: checkout mínimo sin delivery/efectivo/`payment_review` → G1;
+  delivery, zonas, tasa BCV, recibo y comprobante → G3.
+
 ## Resumen
 
 | Gate | Resultado | Semanas objetivo | Estado |
 | --- | --- | --- | --- |
-| **G0** | Base reproducible y confiable | 1–2 | Parcial: unit/build/lint/typecheck verdes; E2E falla por webServer |
-| **G1** | Pedido real y operación | 3–4 | Parcial: transiciones hechas; checkout y panel admin pendientes |
+| **G0** | Base reproducible y confiable | 1–2 | Parcial: unit/build/lint/typecheck/migraciones y E2E verdes; cierre formal pendiente |
+| **G1** | Pedido real y operación | 3–4 | Parcial: G1-T1–G1-T4 hechos; G1-T5 pendiente |
 | **G2** | Catálogo administrable y disponibilidad | 5–6 | Pendiente |
 | **G3** | Delivery, tasa BCV, recibo y comprobante | 7–8 | Pendiente |
 | **G4** | Deploy y piloto inicial | 9–10 | Pendiente |
@@ -123,6 +138,12 @@ pero es requisito para G4 y G5.
 
 **Resultado:** un cliente puede crear un pedido real desde la UI y el admin
 puede gestionarlo hasta la entrega por retiro.
+
+> **Estado G1 (2026-12-24):** G1-T1–G1-T4 hechos. El panel `/admin/orders`
+> lista pedidos `pending`, filtra por estado, muestra detalle con historial y
+> marca `paid` (transiciones `pending → paid → in_kitchen → ready → delivered`).
+> G1-T5 (E2E completo carrito → checkout → admin → `delivered`) está pendiente
+> de cierre formal.
 
 **Sub-scope**
 

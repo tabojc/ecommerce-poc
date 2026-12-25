@@ -1,7 +1,9 @@
-# TODO — ecommerce-poc
+# TODO — ecommerce-poc (histórico)
 
-> **Single source of truth for the work queue.** If it's not here, it's not pending: don't look for TODOs in other documents.
-> Last updated: 2026-12-16 · branch `dev` · HEAD `a627dba` · next: **P0-1 (T6)**
+> **No vigente para el piloto de la pizzería.** La fuente de verdad es
+> [`docs/piloto-pizzeria/GATES.md`](docs/piloto-pizzeria/GATES.md). Este archivo
+> y su cola T1–T13 quedan como historial del producto anterior.
+> Snapshot histórico: 2026-12-16 · branch `dev` · HEAD `a627dba` · next: **P0-1 (T6)**
 > Estimated deliverable product: **4–6 concentrated sessions** (demo/pilot is already sellable).
 
 ## How to Resume (another session)
@@ -54,6 +56,7 @@ Legend: `[ ]` pending · `[~]` in progress · `[x]` done with evidence · `[!]` 
 - [ ] **P0-5 · T9** — Real checkout UI (client form + `payment_method` + submit to endpoint) and restaurant checkout
   - Spec: T9 · S9 (R4) · Depends on: P0-4
   - Done when: from `/checkout` a real order is created and visible in `/orders?email=` · `payment_review` for electronic payments, `pending` for cash, `delivery_fee` when applicable.
+  - **Reemplazado en el piloto:** ver `docs/piloto-pizzeria/GATES.md` (G1-T2/G1-T3 y G3). No usar esta tarea como cola del piloto.
 
 - [ ] **P0-6 · Gate 1 closure** — Smoke matrix + manual E2E
   - Depends on: P0-5
@@ -94,4 +97,4 @@ Legend: `[ ]` pending · `[~]` in progress · `[x]` done with evidence · `[!]` 
 | G4 Real payments             | 🔄 Partial: columns in schema; UI and reconciliation → P1-6 |
 | G5 Soft delete + `cancelled` | ✅ Done                                                     |
 
-> Note: the "Checkout Flow — Planned Gates" section in `AGENTS.md` is outdated (G2/G3 show as pending). This TODO and the handoff are the current source of truth.
+> Note: the "Checkout Flow — Planned Gates" section in `AGENTS.md` is outdated (G2/G3 show as pending). For the pizza pilot the source of truth is `docs/piloto-pizzeria/GATES.md`; this TODO is historical.
