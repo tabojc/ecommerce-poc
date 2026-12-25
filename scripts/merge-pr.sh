@@ -1,43 +1,43 @@
 #!/usr/bin/env bash
 # scripts/merge-pr.sh
 #
-# Merge un pull request vía GitHub CLI, sincroniza dev local y limpia la
-# rama de feature.
+# Merge a pull request via GitHub CLI, sync local dev, and clean up the
+# local feature branch.
 #
-# Uso:
-#   scripts/merge-pr.sh <número-de-PR>
+# Usage:
+#   scripts/merge-pr.sh <PR-number>
 #
-# Precondiciones:
-#   - gh CLI autenticado (gh auth status).
-#   - Árbol de trabajo limpio (commit o stash primero).
-#   - Aprobación humana explícita antes de ejecutar (ver AGENTS.md
+# Preconditions:
+#   - gh CLI authenticated (gh auth status).
+#   - Clean working tree (commit or stash first).
+#   - Explicit human approval before running (see AGENTS.md
 #     "Git / PR Merge Flow").
 #
-# Qué hace:
-#   1. Verifica que el PR esté OPEN (aborta si ya está MERGED/CLOSED).
-#   2. Ejecuta: gh pr merge <N> --merge --delete-branch
-#      (merge commit + borra rama remota y local si estaba checkeada).
+# What it does:
+#   1. Verifies the PR is OPEN (aborts if already MERGED/CLOSED).
+#   2. Runs: gh pr merge <N> --merge --delete-branch
+#      (merge commit + deletes remote and local branch if checked out).
 #   3. git checkout dev && git pull --ff-only origin dev.
-#   4. Borra la rama local de feature si quedó, con `git branch -d`
-#      (seguro: solo si ya fue mergeada).
+#   4. Deletes the local feature branch if it still exists, with `git branch -d`
+#      (safe: only if already merged).
 #
 set -euo pipefail
 
 if [ "$#" -ne 1 ]; then
-  echo "Uso: scripts/merge-pr.sh <número-de-PR>" >&2
+  echo "Usage: scripts/merge-pr.sh <PR-number>" >&2
   exit 1
 fi
 
 PR_NUM="$1"
 
 command -v gh >/dev/null 2>&1 || {
-  echo "Error: gh CLI no está instalado" >&2
+  echo "Error: gh CLI is not installed" >&2
   exit 1
 }
 
-# Árbol de trabajo limpio antes de cambiar de rama.
+# Clean working tree before switching branches.
 if ! git diff --quiet || ! git diff --cached --quiet; then
-  echo "Error: el árbol de trabajo tiene cambios sin commit. Commit o stash primero." >&2
+  echo "Error: working tree has uncommitted changes. Commit or stash first." >&2
   exit 1
 fi
 
@@ -46,11 +46,11 @@ STATE="$(gh pr view "$PR_NUM" --json state --jq .state)"
 HEAD_BRANCH="$(gh pr view "$PR_NUM" --json headRefName --jq .headRefName)"
 
 if [ "$STATE" != "OPEN" ]; then
-  echo "PR #$PR_NUM está $STATE (se esperaba OPEN). Nada que hacer." >&2
+  echo "PR #$PR_NUM is $STATE (expected OPEN). Nothing to do." >&2
   exit 1
 fi
 
-echo "Merging PR #$PR_NUM ($HEAD_BRANCH → $BASE_BRANCH)..."
+echo "Merging PR #$PR_NUM ($HEAD_BRANCH -> $BASE_BRANCH)..."
 gh pr merge "$PR_NUM" --merge --delete-branch
 
 git checkout "$BASE_BRANCH"
@@ -58,9 +58,9 @@ git pull --ff-only origin "$BASE_BRANCH"
 
 if git show-ref --verify --quiet "refs/heads/$HEAD_BRANCH"; then
   git branch -d "$HEAD_BRANCH"
-  echo "Rama local '$HEAD_BRANCH' eliminada"
+  echo "Local branch '$HEAD_BRANCH' deleted"
 else
-  echo "Rama local '$HEAD_BRANCH' no existe; se omite"
+  echo "Local branch '$HEAD_BRANCH' does not exist; skipped"
 fi
 
-echo "Listo: PR #$PR_NUM mergeado, $BASE_BRANCH sincronizado, ramas limpias."
+echo "Done: PR #$PR_NUM merged, $BASE_BRANCH synced, branches cleaned."
