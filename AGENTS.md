@@ -60,6 +60,10 @@ Rules:
 
 ## Checkout Flow — Planned Gates
 
+> **Histórico.** Para el piloto de la pizzería, el plan vigente es
+> `docs/piloto-pizzeria/GATES.md` (G0–G5). Los gates G1–G5 de esta sección son
+> del producto anterior.
+
 - **G1 (done)**: Landing "all-in-one" page (hero + demo + SaaS value pitch).
 - **G2**: `POST /api/checkout` — create order in DB with status `pending`, validate stock, persist cart items.
 - **G3**: Order listing UI + **cancel** action (only when status is `pending`).

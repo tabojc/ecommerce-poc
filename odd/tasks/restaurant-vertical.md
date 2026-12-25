@@ -2,6 +2,12 @@
 
 Last updated: 2026-12-07 · repo: ecommerce-poc (local) · branch: dev → feature/restaurant-vertical
 
+> **Histórico — reemplazado para el piloto (2026-12-24).**
+> La fuente de verdad es [`docs/piloto-pizzeria/GATES.md`](../../docs/piloto-pizzeria/GATES.md).
+> S1–S13 y T1–T13 se conservan como referencia histórica. En particular, S9/T9
+> se reemplaza por G1 (checkout mínimo) y G3 (delivery, tasa BCV, recibo y
+> comprobante).
+
 ---
 
 ## Context & Golden Rules
