@@ -169,10 +169,22 @@ export class D1OrderRepository implements OrderRepository {
 
   async getItemsByOrderId(orderId: number): Promise<OrderItem[]> {
     const result = await this.db
-      .prepare('SELECT * FROM order_items WHERE order_id = ?')
+      .prepare(
+        `SELECT oi.id, oi.order_id, oi.product_id, oi.quantity, oi.price,
+                p.name AS product_name
+         FROM order_items oi
+         LEFT JOIN products p ON p.id = oi.product_id
+         WHERE oi.order_id = ?
+         ORDER BY oi.id`
+      )
       .bind(orderId)
       .all();
     return result.results as unknown as OrderItem[];
+  }
+
+  async getById(orderId: number): Promise<Order | null> {
+    const result = await this.db.prepare('SELECT * FROM orders WHERE id = ?').bind(orderId).first();
+    return result as unknown as Order | null;
   }
 
   async checkout(input: CheckoutInput): Promise<CheckoutResult> {
@@ -198,32 +210,6 @@ export class D1OrderRepository implements OrderRepository {
       ])
     );
 
-    // Determine status and notes based on payment method
-    const electronicMethods = ['pago_movil', 'zelle', 'transfer'];
-    const paymentMethod = input.payment_method;
-    const status = electronicMethods.includes(paymentMethod) ? 'payment_review' : 'pending';
-
-    let notes: string | undefined;
-    if (['tarjeta_debito', 'tarjeta_credito'].includes(paymentMethod)) {
-      notes = typeof input.notes === 'string' && input.notes.trim() ? input.notes.trim() : `Tarjeta ${paymentMethod}`;
-    } else if (paymentMethod === 'cash') {
-      notes = 'Cash on delivery';
-    } else if (paymentMethod === 'transfer') {
-      notes = `Transferencia referencia: ${input.payment_reference ?? ''}`;
-    }
-
-    let deliveryZoneId: number | undefined = undefined;
-    let deliveryFee = 0;
-    if (input.delivery_zone_id !== undefined && input.delivery_fee !== undefined) {
-      deliveryZoneId = input.delivery_zone_id;
-      deliveryFee = input.delivery_fee;
-    }
-
-    let paymentProofUrl: string | undefined = undefined;
-    if (typeof input.payment_proof_url === 'string' && input.payment_proof_url.trim()) {
-      paymentProofUrl = input.payment_proof_url.trim();
-    }
-
     // Compute total and validate stock in one pass
     let total = 0;
     const computedLines = [...quantities.entries()].map(([productId, quantity]) => {
@@ -239,25 +225,17 @@ export class D1OrderRepository implements OrderRepository {
       this.db
         .prepare(
           `INSERT INTO orders (
-            customer_name, customer_email, customer_phone, shipping_address,
-            total, status, payment_method, payment_reference,
-            payment_proof_url, notes, order_type, delivery_zone_id, delivery_fee
-          ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+            customer_name, customer_email, customer_phone,
+            total, status, payment_method, payment_reference
+          ) VALUES (?, ?, ?, ?, 'pending', ?, ?)`
         )
         .bind(
           input.customer_name,
           input.customer_email,
-          input.customer_phone ?? null,
-          input.shipping_address ?? null,
+          input.customer_phone,
           total,
-          status,
           input.payment_method,
-          input.payment_reference ?? null,
-          paymentProofUrl === undefined ? undefined : paymentProofUrl,
-          notes,
-          typeof input.order_type === 'string' ? input.order_type : 'pickup',
-          deliveryZoneId ?? null,
-          deliveryFee ?? 0
+          input.payment_reference
         ),
       ...computedLines.map((line) =>
         this.db

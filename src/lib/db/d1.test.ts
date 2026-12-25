@@ -111,14 +111,34 @@ describe('D1OrderRepository', () => {
   });
 
   it('getItemsByOrderId binds the order id', async () => {
-    const item = { id: 1, order_id: 10, product_id: 3, quantity: 2, price: 500 };
+    const item = {
+      id: 1,
+      order_id: 10,
+      product_id: 3,
+      quantity: 2,
+      price: 500,
+      product_name: 'Pizza',
+    };
     const { db, calls } = createDbMock(() => ({ results: [item] }));
     const repo = new D1OrderRepository(db);
 
     const items = await repo.getItemsByOrderId(10);
 
     expect(calls[0].params).toEqual([10]);
+    expect(calls[0].sql).toContain('LEFT JOIN products');
     expect(items).toEqual([item]);
+  });
+
+  it('getById binds the order id and returns the order', async () => {
+    const order = { id: 10, customer_email: 'ana@example.com', status: 'pending', total: 2500 };
+    const { db, calls } = createDbMock(() => ({ first: order }));
+    const repo = new D1OrderRepository(db);
+
+    const result = await repo.getById(10);
+
+    expect(calls[0].sql).toContain('SELECT * FROM orders WHERE id = ?');
+    expect(calls[0].params).toEqual([10]);
+    expect(result).toEqual(order);
   });
 
   describe('checkout', () => {
@@ -130,13 +150,14 @@ describe('D1OrderRepository', () => {
     const input = {
       customer_name: 'Ana',
       customer_email: 'ana@example.com',
+      customer_phone: '0412-1234567',
       payment_method: 'pago_movil',
-      order_type: 'pickup' as const,
+      payment_reference: '1234',
       items: [
         { product_id: 1, quantity: 2 },
         { product_id: 2, quantity: 1 },
       ],
-    } as CheckoutInput;
+    } satisfies CheckoutInput;
 
     it('rejects with InsufficientStockError when stock is insufficient and writes nothing', async () => {
       const { db, calls } = createDbMock((sql) =>
@@ -185,35 +206,26 @@ describe('D1OrderRepository', () => {
       const { db, calls } = createDbMock((sql) => {
         if (sql.includes('FROM products')) return { results: productRows };
         if (sql.includes('SELECT id AS order_id'))
-          return { results: [{ order_id: 10, total: 450 }] };
+          return { results: [{ order_id: 10, total: 450, status: 'pending' }] };
         return {};
       });
       const repo = new D1OrderRepository(db);
 
-      const result = await repo.checkout({
-        ...input,
-        payment_reference: '1234',
-      });
+      const result = await repo.checkout(input);
 
-      expect(result).toEqual({ order_id: 10, total: 450 });
+      expect(result).toEqual({ order_id: 10, total: 450, status: 'pending' });
 
       const batchCalls = calls.slice(1);
       const orderInsert = batchCalls.find((c) => c.sql.includes('INSERT INTO orders'));
-      expect(orderInsert?.params[5]).toBe('payment_review');
+      expect(orderInsert?.sql).toContain("'pending'");
+      expect(orderInsert?.sql).not.toContain('payment_proof_url');
       expect(orderInsert?.params).toEqual([
         'Ana',
         'ana@example.com',
-        null,
-        null,
+        '0412-1234567',
         450,
-        'payment_review',
         'pago_movil',
         '1234',
-        undefined,
-        undefined,
-        'pickup',
-        null,
-        0,
       ]);
 
       const itemInserts = batchCalls.filter((c) => c.sql.includes('INSERT INTO order_items'));

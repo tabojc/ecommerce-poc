@@ -1,6 +1,13 @@
 import { env } from 'cloudflare:workers';
 import { D1OrderRepository } from '../../lib/db/d1';
-import { InsufficientStockError, type CheckoutInput } from '../../lib/db/interfaces';
+import {
+  InsufficientStockError,
+  type CheckoutInput,
+  type CheckoutPaymentMethod,
+} from '../../lib/db/interfaces';
+
+const PAYMENT_METHODS: CheckoutPaymentMethod[] = ['pago_movil', 'transfer'];
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 function json(body: unknown, status: number): Response {
   return new Response(JSON.stringify(body), {
@@ -15,17 +22,19 @@ function parseCheckoutInput(body: unknown): CheckoutInput | null {
 
   if (typeof raw.customer_name !== 'string' || !raw.customer_name.trim()) return null;
   if (typeof raw.customer_email !== 'string' || !raw.customer_email.trim()) return null;
-  if (typeof raw.payment_method !== 'string' || !raw.payment_method.trim()) return null;
+  if (!EMAIL_PATTERN.test(raw.customer_email.trim())) return null;
+  if (typeof raw.customer_phone !== 'string' || !raw.customer_phone.trim()) return null;
+  if (
+    typeof raw.payment_method !== 'string' ||
+    !PAYMENT_METHODS.includes(raw.payment_method as CheckoutPaymentMethod)
+  ) {
+    return null;
+  }
+  if (typeof raw.payment_reference !== 'string' || !raw.payment_reference.trim()) return null;
   if (!Array.isArray(raw.items) || raw.items.length === 0) return null;
 
-  // Validate payment_reference is required for electronic methods
-  const electronicMethods = ['pago_movil', 'zelle', 'transfer'];
-  const paymentMethod = raw.payment_method;
-  const paymentReference = typeof raw.payment_reference === 'string' ? raw.payment_reference.trim() : '';
-
-  if (electronicMethods.includes(paymentMethod) && !paymentReference) {
-    return null; // Missing reference for electronic payment
-  }
+  // G1 no incluye delivery; no aceptar un pedido delivery silenciosamente.
+  if (raw.order_type !== undefined && raw.order_type !== 'pickup') return null;
 
   const items: CheckoutInput['items'] = [];
   for (const entry of raw.items) {
@@ -36,36 +45,13 @@ function parseCheckoutInput(body: unknown): CheckoutInput | null {
     items.push({ product_id: item.product_id as number, quantity: item.quantity as number });
   }
 
-  // Determine status based on payment method
-  const status = electronicMethods.includes(paymentMethod) ? 'payment_review' : 'pending';
-
-  // Determine notes based on payment method
-  let notes: string | undefined;
-  if (['tarjeta_debito', 'tarjeta_credito'].includes(paymentMethod)) {
-    // Note card type from raw.notes or generic placeholder
-    notes = typeof raw.notes === 'string' && raw.notes.trim() ? raw.notes.trim() : `Tarjeta ${paymentMethod}`;
-  } else if (paymentMethod === 'cash') {
-    notes = 'Cash on delivery';
-  } else if (paymentMethod === 'transfer') {
-    notes = `Transferencia referencia: ${paymentReference}`;
-  }
-
   return {
-    customer_name: raw.customer_name,
-    customer_email: raw.customer_email,
-    customer_phone: typeof raw.customer_phone === 'string' ? raw.customer_phone : undefined,
-    shipping_address: typeof raw.shipping_address === 'string' ? raw.shipping_address : undefined,
+    customer_name: raw.customer_name.trim(),
+    customer_email: raw.customer_email.trim(),
+    customer_phone: raw.customer_phone.trim(),
     items,
-    payment_method: paymentMethod,
-    payment_reference: paymentReference,
-    payment_proof_url: typeof raw.payment_proof_url === 'string' ? raw.payment_proof_url.trim() : undefined,
-    notes,
-    order_type:
-      typeof raw.order_type === 'string' && (raw.order_type === 'pickup' || raw.order_type === 'delivery')
-        ? raw.order_type
-        : 'pickup',
-    delivery_zone_id: typeof raw.delivery_zone_id === 'number' ? raw.delivery_zone_id : undefined,
-    delivery_fee: typeof raw.delivery_fee === 'number' ? raw.delivery_fee : 0,
+    payment_method: raw.payment_method as CheckoutPaymentMethod,
+    payment_reference: raw.payment_reference.trim(),
   };
 }
 

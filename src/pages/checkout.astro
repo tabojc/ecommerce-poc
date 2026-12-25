@@ -3,239 +3,263 @@ import Layout from '../components/Layout.astro';
 ---
 
 <Layout>
-  <div class="bg-white">
-    <div class="flex justify-between items-center mb-6">
-      <h1 class="text-3xl font-bold text-brand-600">Checkout</h1>
-      <div class="space-x-4">
-        <a href="/" class="text-gray-500 hover:text-gray-700">Inicio</a>
-        <a href="/shop" class="text-gray-500 hover:text-brand-600 font-medium">Catálogo</a>
-        <a href="/cart" class="text-gray-500 hover:text-brand-600 font-medium">Carrito</a>
+  <div class="container mx-auto px-4 py-8">
+    <div class="max-w-3xl mx-auto">
+      <div class="flex justify-between items-center mb-8">
+        <h1 class="text-3xl font-bold text-brand-600">Checkout</h1>
+        <div class="space-x-4">
+          <a href="/" class="text-gray-500 hover:text-gray-700">Inicio</a>
+          <a href="/shop" class="text-gray-500 hover:text-brand-600 font-medium">Catálogo</a>
+          <a href="/cart" class="text-gray-500 hover:text-brand-600 font-medium">Carrito</a>
+        </div>
       </div>
-    </div>
 
-    <div class="border-t border-gray-200 pt-8">
-      <h2 class="text-xl font-bold mb-4">Información de Pago</h2>
-      <div class="space-y-6">
-        <!-- Tipo de orden -->
-        <fieldset class="border rounded p-4">
-          <legend class="font-bold text-brand-600">Tipo de orden</legend>
-          <div class="flex gap-4 mt-2">
-            <label class="flex items-center gap-2 cursor-pointer">
-              <input type="radio" name="orderType" value="pickup" checked class="text-brand-600 focus:ring-brand-500">
-              <span>Recoger en tienda</span>
-            </label>
-            <label class="flex items-center gap-2 cursor-pointer">
-              <input type="radio" name="orderType" value="delivery" class="text-brand-600 focus:ring-brand-500">
-              <span>Entrega</span>
-            </label>
+      <form id="checkout-form" class="space-y-8" novalidate>
+        <div id="checkout-fields" class="space-y-8">
+          <fieldset class="border rounded p-4">
+            <legend class="font-bold text-brand-600 px-1">Datos de contacto</legend>
+            <div class="space-y-4">
+              <div>
+                <label for="customer-name" class="block text-sm font-medium text-gray-700 mb-1">
+                  Nombre
+                </label>
+                <input
+                  id="customer-name"
+                  name="customer_name"
+                  type="text"
+                  autocomplete="name"
+                  required
+                  class="w-full px-3 py-2 border rounded"
+                />
+              </div>
+              <div>
+                <label for="customer-phone" class="block text-sm font-medium text-gray-700 mb-1">
+                  Teléfono
+                </label>
+                <input
+                  id="customer-phone"
+                  name="customer_phone"
+                  type="tel"
+                  autocomplete="tel"
+                  required
+                  class="w-full px-3 py-2 border rounded"
+                />
+              </div>
+              <div>
+                <label for="customer-email" class="block text-sm font-medium text-gray-700 mb-1">
+                  Email
+                </label>
+                <input
+                  id="customer-email"
+                  name="customer_email"
+                  type="email"
+                  autocomplete="email"
+                  required
+                  class="w-full px-3 py-2 border rounded"
+                />
+                <p class="mt-1 text-xs text-gray-500">Lo usás para consultar el estado de tu pedido.</p>
+              </div>
+            </div>
+          </fieldset>
+
+          <fieldset class="border rounded p-4">
+            <legend class="font-bold text-brand-600 px-1">Pago manual</legend>
+            <div class="space-y-4">
+              <div>
+                <label for="payment-method" class="block text-sm font-medium text-gray-700 mb-1">
+                  Método de pago
+                </label>
+                <select id="payment-method" name="payment_method" required class="w-full px-3 py-2 border rounded">
+                  <option value="" disabled selected>Selecciona un método</option>
+                  <option value="pago_movil">Pago móvil</option>
+                  <option value="transfer">Transferencia bancaria</option>
+                </select>
+              </div>
+              <div>
+                <label for="payment-reference" class="block text-sm font-medium text-gray-700 mb-1">
+                  Número de operación / referencia
+                </label>
+                <input
+                  id="payment-reference"
+                  name="payment_reference"
+                  type="text"
+                  required
+                  class="w-full px-3 py-2 border rounded"
+                />
+                <p class="mt-1 text-xs text-gray-500">
+                  El operador verifica este dato antes de preparar el pedido.
+                </p>
+              </div>
+            </div>
+          </fieldset>
+
+          <div class="bg-gray-50 rounded p-6">
+            <h3 class="text-lg font-bold mb-4">Resumen de pedido</h3>
+            <div class="flex items-center justify-between py-2 border-b border-gray-200">
+              <span class="text-gray-700">Productos</span>
+              <span id="checkout-items" class="text-gray-500">0 producto(s)</span>
+            </div>
+            <div class="flex items-center justify-between py-2 mt-2">
+              <span class="text-gray-700">Total</span>
+              <span id="checkout-total" class="text-brand-600 font-bold">$ 0,00</span>
+            </div>
           </div>
-        </fieldset>
 
-        <!-- Zona de entrega (visible solo si delivery) -->
-        <fieldset id="deliveryZoneField" class="hidden border rounded p-4">
-          <legend class="font-bold text-brand-600">Zona de entrega</legend>
-          <select id="deliveryZoneSelect" class="w-full px-3 py-2 border rounded mt-2">
-            <option value="" disabled selected>Selecciona una zona</option>
-            <option value="1">Zona Norte — $150,00 ARS</option>
-            <option value="2">Zona Centro — $100,00 ARS</option>
-            <option value="3">Zona Sur — $50,00 ARS</option>
-          </select>
-          <p id="deliveryFeeText" class="mt-2 text-sm text-gray-600">Costo de entrega: $0,00 ARS</p>
-        </fieldset>
+          <div
+            id="checkout-error"
+            role="alert"
+            class="hidden rounded border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"
+          ></div>
 
-        <!-- Métodos de pago -->
-        <fieldset class="border rounded p-4">
-          <legend class="font-bold text-brand-600">Método de pago</legend>
-          <select id="paymentMethod" class="w-full px-3 py-2 border rounded mt-2">
-            <option value="" disabled selected>Selecciona un método</option>
-            <option value="pago_movil">Pago móvil</option>
-            <option value="zelle">Zelle</option>
-            <option value="transfer">Transferencia bancaria</option>
-            <option value="tarjeta_debito">Tarjeta débito</option>
-            <option value="tarjeta_credito">Tarjeta crédito</option>
-            <option value="cash">Efectivo</option>
-          </select>
-        </fieldset>
-
-        <!-- Referencia de pago (obligatoria para electrónicos) -->
-        <fieldset id="paymentRefField" class="hidden border rounded p-4">
-          <legend class="font-bold text-brand-600">Referencia de pago</legend>
-          <input type="text" id="paymentReference" placeholder="Número de referencia / transacción"
-                 class="w-full px-3 py-2 border rounded mt-2">
-          <p class="mt-2 text-xs text-gray-500">Obligatorio para pagos móviles, Zelle y transferencia.</p>
-        </fieldset>
-
-        <!-- Comprobante de pago (opcional) -->
-        <fieldset class="border rounded p-4">
-          <legend class="font-bold text-brand-600">Comprobante de pago (opcional)</legend>
-          <input type="text" id="paymentProofUrl" placeholder="URL de captura o link al comprobante"
-                 class="w-full px-3 py-2 border rounded mt-2">
-        </fieldset>
-
-        <!-- Notas -->
-        <fieldset class="border rounded p-4">
-          <legend class="font-bold text-brand-600">Notas</legend>
-          <textarea id="orderNotes" rows="3" placeholder="Ej: Tarjeta Visa terminada en 1234, o efectivo contra entrega"
-                    class="w-full px-3 py-2 border rounded mt-2"></textarea>
-        </fieldset>
-      </div>
-
-      <!-- Resumen de pedido -->
-      <div class="mt-8 bg-gray-50 rounded p-6">
-        <h3 class="text-lg font-bold mb-4">Resumen de Pedido</h3>
-        <div class="flex items-center justify-between py-2 border-b border-gray-200">
-          <span class="text-gray-700">Productos</span>
-          <span id="checkout-items" class="text-gray-500">0 producto(s)</span>
+          <button
+            type="submit"
+            id="checkout-button"
+            class="w-full bg-brand-600 text-white py-3 rounded hover:bg-brand-700 transition-colors font-medium disabled:opacity-60 disabled:cursor-not-allowed"
+          >
+            Completar compra
+          </button>
         </div>
-        <div class="flex items-center justify-between py-2 border-b border-gray-200 mt-2">
-          <span class="text-gray-700">Total</span>
-          <span id="checkout-total" class="text-brand-600 font-bold">$ 0,00</span>
-        </div>
-      </div>
 
-      <div class="mt-8">
-        <button
-          type="button"
-          class="w-full bg-brand-600 text-white py-3 rounded hover:bg-brand-700 transition-colors font-medium"
-          id="checkout-button"
+        <div
+          id="checkout-success"
+          role="status"
+          class="hidden rounded-xl border border-green-200 bg-green-50 p-6 text-green-900"
         >
-          Completar Compra
-        </button>
-      </div>
+          <h2 class="text-xl font-bold">Pedido creado</h2>
+          <p class="mt-2">
+            Recibo <strong id="checkout-order-id"></strong>. Guardá este número para consultar tu pedido.
+          </p>
+          <p class="mt-1 text-sm">
+            Total: <span id="checkout-success-total"></span>. El operador verificará tu pago para
+            iniciar la preparación.
+          </p>
+          <div class="mt-4 flex gap-3">
+            <a href="/orders" class="text-brand-700 font-medium underline">Ver mis pedidos</a>
+            <a href="/shop" class="text-brand-700 font-medium underline">Seguir comprando</a>
+          </div>
+        </div>
+      </form>
     </div>
   </div>
 
   <script>
-    import { getCart } from '../lib/cart';
+    import { clearCart, getCart } from '../lib/cart';
 
-    // Delivery zone fees in cents (integer, ARS centavos)
-    const deliveryFees: Record<string, number> = {
-      '1': 15000, // Zona Norte: $150.00
-      '2': 10000, // Zona Centro: $100.00
-      '3': 5000,  // Zona Sur: $50.00
-    };
-
-    const electronicMethods = ['pago_movil', 'zelle', 'transfer'];
-
-    // Render cart client-side (localStorage only exists in the browser)
     const cart = getCart();
     const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
     const subtotal = cart.reduce((sum, item) => sum + item.price * item.quantity, 0);
-    const formattedSubtotal = new Intl.NumberFormat('es-AR', {
-      style: 'currency',
-      currency: 'ARS',
-      minimumFractionDigits: 2,
-    }).format(subtotal / 100);
+
+    function formatPrice(cents: number): string {
+      return new Intl.NumberFormat('es-AR', {
+        style: 'currency',
+        currency: 'ARS',
+        minimumFractionDigits: 2,
+      }).format(cents / 100);
+    }
 
     const cartCount = document.getElementById('cart-count');
     if (cartCount) cartCount.textContent = String(totalItems);
     document.getElementById('checkout-items')!.textContent = `${totalItems} producto(s)`;
-    document.getElementById('checkout-total')!.textContent = formattedSubtotal;
+    document.getElementById('checkout-total')!.textContent = formatPrice(subtotal);
 
-    // Toggle delivery zone visibility
-    const orderTypeRadios = document.querySelectorAll<HTMLInputElement>('input[name="orderType"]');
-    const deliveryZoneField = document.getElementById('deliveryZoneField');
-    const deliveryZoneSelect = document.getElementById('deliveryZoneSelect') as HTMLSelectElement | null;
-    const deliveryFeeText = document.getElementById('deliveryFeeText');
-    const paymentMethodSelect = document.getElementById('paymentMethod') as HTMLSelectElement | null;
-    const paymentRefField = document.getElementById('paymentRefField');
-    const checkoutButton = document.getElementById('checkout-button');
+    const form = document.getElementById('checkout-form') as HTMLFormElement;
+    const fields = document.getElementById('checkout-fields')!;
+    const success = document.getElementById('checkout-success')!;
+    const errorBox = document.getElementById('checkout-error')!;
+    const submitButton = document.getElementById('checkout-button') as HTMLButtonElement;
 
-    function toggleDeliveryField(): void {
-      const checked = document.querySelector<HTMLInputElement>('input[name="orderType"]:checked');
-      const isDelivery = checked?.value === 'delivery';
-      if (isDelivery) {
-        deliveryZoneField?.classList.remove('hidden');
-      } else {
-        deliveryZoneField?.classList.add('hidden');
-      }
+    if (cart.length === 0) {
+      submitButton.disabled = true;
+      submitButton.textContent = 'Tu carrito está vacío';
     }
 
-    orderTypeRadios.forEach((radio) => radio.addEventListener('change', toggleDeliveryField));
-    toggleDeliveryField();
+    function showError(message: string): void {
+      errorBox.textContent = message;
+      errorBox.classList.remove('hidden');
+    }
 
-    deliveryZoneSelect?.addEventListener('change', (e) => {
-      const target = e.target as HTMLSelectElement;
-      const zone = target.value;
-      const fee = deliveryFees[zone] ?? 0;
-      if (deliveryFeeText) {
-        const formatted = new Intl.NumberFormat('es-AR', {
-          style: 'currency',
-          currency: 'ARS',
-          minimumFractionDigits: 2,
-        }).format(fee / 100);
-        deliveryFeeText.textContent = `Costo de entrega: ${formatted}`;
+    function clearError(): void {
+      errorBox.textContent = '';
+      errorBox.classList.add('hidden');
+    }
+
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      clearError();
+
+      const customerName = (document.getElementById('customer-name') as HTMLInputElement).value.trim();
+      const customerPhone = (
+        document.getElementById('customer-phone') as HTMLInputElement
+      ).value.trim();
+      const customerEmail = (
+        document.getElementById('customer-email') as HTMLInputElement
+      ).value.trim();
+      const paymentMethod =
+        (document.getElementById('payment-method') as HTMLSelectElement | null)?.value ?? '';
+      const paymentReference = (
+        document.getElementById('payment-reference') as HTMLInputElement
+      ).value.trim();
+
+      if (!customerName || !customerPhone || !customerEmail) {
+        showError('Completá nombre, teléfono y email.');
+        return;
       }
-    });
-
-    paymentMethodSelect?.addEventListener('change', (e) => {
-      const target = e.target as HTMLSelectElement;
-      const method = target.value;
-      if (electronicMethods.includes(method)) {
-        paymentRefField?.classList.remove('hidden');
-      } else {
-        paymentRefField?.classList.add('hidden');
+      if (!paymentMethod) {
+        showError('Seleccioná un método de pago.');
+        return;
       }
-    });
-
-    checkoutButton?.addEventListener('click', async () => {
-      const orderTypeChecked = document.querySelector<HTMLInputElement>('input[name="orderType"]:checked');
-      const orderType = orderTypeChecked?.value === 'delivery' ? 'delivery' : 'pickup';
-      const deliveryZone = deliveryZoneSelect?.value ?? '';
-      const deliveryFee = deliveryZone ? deliveryFees[deliveryZone] ?? 0 : 0;
-      const deliveryZoneId = deliveryZone ? parseInt(deliveryZone, 10) : undefined;
-
-      const paymentMethodValue = paymentMethodSelect?.value ?? '';
-      const paymentReferenceInput = document.getElementById('paymentReference') as HTMLInputElement | null;
-      const paymentReference = paymentReferenceInput?.value.trim() ?? '';
-      const paymentProofInput = document.getElementById('paymentProofUrl') as HTMLInputElement | null;
-      const paymentProofUrl = paymentProofInput?.value.trim() ?? '';
-      const notesInput = document.getElementById('orderNotes') as HTMLTextAreaElement | null;
-      const notes = notesInput?.value.trim() ?? '';
-
-      if (!paymentMethodValue) {
-        alert('Selecciona un método de pago');
+      if (!paymentReference) {
+        showError('Ingresá el número de operación o referencia del pago.');
+        return;
+      }
+      if (cart.length === 0) {
+        showError('Tu carrito está vacío.');
         return;
       }
 
-      if (electronicMethods.includes(paymentMethodValue) && !paymentReference) {
-        alert('La referencia de pago es obligatoria para pagos electrónicos');
-        return;
-      }
-
-      const payload = {
-        customer_name: 'Cliente',
-        customer_email: 'cliente@ejemplo.com',
-        items: cart.map((item) => ({ product_id: item.productId, quantity: item.quantity })),
-        payment_method: paymentMethodValue,
-        payment_reference: electronicMethods.includes(paymentMethodValue) ? paymentReference : '',
-        payment_proof_url: paymentProofUrl,
-        notes,
-        order_type: orderType,
-        delivery_zone_id: deliveryZoneId,
-        delivery_fee: deliveryFee,
-      };
+      submitButton.disabled = true;
+      submitButton.textContent = 'Creando pedido...';
 
       try {
         const response = await fetch('/api/checkout', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(payload),
+          body: JSON.stringify({
+            customer_name: customerName,
+            customer_phone: customerPhone,
+            customer_email: customerEmail,
+            payment_method: paymentMethod,
+            payment_reference: paymentReference,
+            items: cart.map((item) => ({
+              product_id: item.productId,
+              quantity: item.quantity,
+            })),
+          }),
         });
 
         const data = (await response.json()) as Record<string, unknown>;
-        if (response.ok) {
-          alert('¡Orden creada! Te contactaremos para coordinar la entrega.');
-        } else {
+        if (!response.ok) {
+          const stockError = data.error as Record<string, unknown> | undefined;
           const message =
-            (data?.message as string) ??
-            (data?.error && (data.error as Record<string, unknown>).message as string) ??
-            'Error desconocido';
-          alert(`Error: ${message}`);
+            stockError?.product_id !== undefined
+              ? `No hay stock suficiente del producto ${stockError.product_id}.`
+              : (data.message as string) || 'No se pudo crear el pedido.';
+          showError(message);
+          return;
         }
-      } catch (err) {
-        console.error('Checkout error:', err);
-        alert('Error al procesar la orden');
+
+        clearCart();
+        if (cartCount) cartCount.textContent = '0';
+        document.getElementById('checkout-order-id')!.textContent = `#${String(data.order_id)}`;
+        document.getElementById('checkout-success-total')!.textContent = formatPrice(Number(data.total));
+        fields.classList.add('hidden');
+        success.classList.remove('hidden');
+      } catch (error) {
+        console.error('Checkout error:', error);
+        showError('Error de conexión. Intentá nuevamente.');
+      } finally {
+        submitButton.disabled = false;
+        submitButton.textContent = 'Completar compra';
       }
     });
   </script>
