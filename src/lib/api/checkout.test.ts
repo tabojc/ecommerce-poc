@@ -14,12 +14,12 @@ const validBody = {
 };
 
 function post(body: unknown): Promise<Response> {
-  return checkout(
-    new Request('http://localhost/api/checkout', {
+  return checkout({
+    request: new Request('http://localhost/api/checkout', {
       method: 'POST',
       body: typeof body === 'string' ? body : JSON.stringify(body),
-    })
-  );
+    }),
+  } as unknown as Parameters<typeof checkout>[0]);
 }
 
 function useDb(handler?: (sql: string, params: unknown[]) => QueryResult) {

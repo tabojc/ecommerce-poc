@@ -153,49 +153,39 @@ import Layout from '../components/Layout.astro';
       }).format(cents / 100);
     }
 
-    // Solo se ejecuta en el navegador (localStorage disponible)
-    if (typeof window !== 'undefined') {
+    function showError(message: string): void {
+      const errorBox = document.getElementById('checkout-error')!;
+      errorBox.textContent = message;
+      errorBox.classList.remove('hidden');
+    }
+    function clearError(): void {
+      const errorBox = document.getElementById('checkout-error')!;
+      errorBox.textContent = '';
+      errorBox.classList.add('hidden');
+    }
+
+    function renderCheckout(): void {
       const cart = getCart();
       const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
       const subtotal = cart.reduce((sum, item) => sum + item.price * item.quantity, 0);
-      const cartCount = document.getElementById('cart-count');
+      const cartCountElem = document.getElementById('cart-count');
       const itemsElem = document.getElementById('checkout-items');
       const totalElem = document.getElementById('checkout-total');
 
-      if (cartCount) cartCount.textContent = String(totalItems);
+      if (cartCountElem) cartCountElem.textContent = String(totalItems);
       if (itemsElem) itemsElem.textContent = `${totalItems} producto(s)`;
       if (totalElem) totalElem.textContent = formatPrice(subtotal);
+    }
 
-      window.addEventListener('cart-updated', () => {
-        const cart2 = getCart();
-        const totalItems2 = cart2.reduce((sum, item) => sum + item.quantity, 0);
-        const subtotal2 = cart2.reduce((sum, item) => sum + item.price * item.quantity, 0);
-        if (cartCount) cartCount.textContent = String(totalItems2);
-        if (itemsElem) itemsElem.textContent = `${totalItems2} producto(s)`;
-        if (totalElem) totalElem.textContent = formatPrice(subtotal2);
-      });
+    if (typeof window !== 'undefined') {
+      renderCheckout();
+      window.addEventListener('cart-updated', renderCheckout);
     }
 
     const form = document.getElementById('checkout-form') as HTMLFormElement;
     const fields = document.getElementById('checkout-fields')!;
     const success = document.getElementById('checkout-success')!;
-    const errorBox = document.getElementById('checkout-error')!;
     const submitButton = document.getElementById('checkout-button') as HTMLButtonElement;
-
-    if (getCart().length === 0) {
-      submitButton.disabled = true;
-      submitButton.textContent = 'Tu carrito está vacío';
-    }
-
-    function showError(message: string): void {
-      errorBox.textContent = message;
-      errorBox.classList.remove('hidden');
-    }
-
-    function clearError(): void {
-      errorBox.textContent = '';
-      errorBox.classList.add('hidden');
-    }
 
     form.addEventListener('submit', async (event) => {
       event.preventDefault();
