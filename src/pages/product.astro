@@ -53,6 +53,16 @@ const formattedPrice = new Intl.NumberFormat('es-AR', {
         >
           Ver carrito
         </a>
+        <a
+          href="javascript:void(0)"
+          class="bg-brand-600 hover:bg-brand-700 text-white px-6 py-3 rounded-lg font-medium transition-colors"
+          data-add-to-cart
+          data-product-id={product.id}
+          data-product-name={product.name}
+          data-product-price={product.price}
+        >
+          Añadir al carrito
+        </a>
       </div>
     </div>
   </div>

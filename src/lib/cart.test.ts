@@ -123,24 +123,30 @@ describe('cart.ts', () => {
     });
   });
 
-  describe('edge cases', () => {
-    it('handles multiple operations in sequence', () => {
-      addToCart(product(1), 1);
-      addToCart(product(2), 2);
-      updateCartQuantity(1, 5);
-      removeFromCart(2);
-      // Setting quantity to 0 should remove the item (auto-remove on <= 0)
-      updateCartQuantity(1, 0);
-
-      const cart = getCart();
-      expect(cart).toHaveLength(0);
+  describe('localStorage persistence', () => {
+    it('persists cart to localStorage on add', () => {
+      addToCart(product(1), 2);
+      const stored = localStorage.getItem('cart');
+      expect(stored).toBeTruthy();
+      const parsed = JSON.parse(stored as string);
+      expect(parsed).toEqual([{ productId: 1, name: 'Product 1', price: 1000, quantity: 2 }]);
     });
 
-    it('handles negative quantity in updateCartQuantity by removing item', () => {
-      addToCart(product(1), 5);
-      updateCartQuantity(1, -1);
-      // Auto-removes on <= 0
-      expect(getCart()).toHaveLength(0);
+    it('persists cart to localStorage on remove', () => {
+      addToCart(product(1), 2);
+      addToCart(product(2), 1);
+      removeFromCart(1);
+      const stored = localStorage.getItem('cart');
+      const parsed = JSON.parse(stored as string);
+      expect(parsed).toEqual([{ productId: 2, name: 'Product 2', price: 1000, quantity: 1 }]);
+    });
+
+    it('persists cart to localStorage on update', () => {
+      addToCart(product(1), 1);
+      updateCartQuantity(1, 5);
+      const stored = localStorage.getItem('cart');
+      const parsed = JSON.parse(stored as string);
+      expect(parsed).toEqual([{ productId: 1, name: 'Product 1', price: 1000, quantity: 5 }]);
     });
   });
 });

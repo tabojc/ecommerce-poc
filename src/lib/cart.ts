@@ -52,12 +52,14 @@ export function addToCart(product: CartProduct, quantity = 1): void {
     cart.push({ productId: product.id, name: product.name, price: product.price, quantity });
   }
   writeCart(cart);
+  notifyCartUpdate();
 }
 
 export function removeFromCart(productId: number): void {
   const cart = readCart();
   const next = cart.filter((i) => i.productId !== productId);
   writeCart(next);
+  notifyCartUpdate();
 }
 
 export function updateCartQuantity(productId: number, quantity: number): void {
@@ -70,9 +72,16 @@ export function updateCartQuantity(productId: number, quantity: number): void {
   if (existing) {
     existing.quantity = quantity;
     writeCart(cart);
+    notifyCartUpdate();
   }
 }
 
 export function clearCart(): void {
   writeCart([]);
+  notifyCartUpdate();
+}
+export function notifyCartUpdate(): void {
+  if (typeof window !== 'undefined') {
+    window.dispatchEvent(new Event('cart-updated'));
+  }
 }

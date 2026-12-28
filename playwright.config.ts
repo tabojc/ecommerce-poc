@@ -6,11 +6,11 @@ export default defineConfig({
   fullyParallel: false,
   reporter: 'list',
   use: {
-    baseURL: 'http://localhost:4321',
+    baseURL: 'http://localhost:4322',
   },
   webServer: {
     command: 'astro dev',
-    url: 'http://localhost:4321/cart',
+    url: 'http://localhost:4322/cart',
     reuseExistingServer: true,
     timeout: 120_000,
   },
