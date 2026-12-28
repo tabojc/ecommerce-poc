@@ -9,7 +9,7 @@ export default defineConfig({
     baseURL: 'http://localhost:4322',
   },
   webServer: {
-    command: 'astro dev',
+    command: 'astro dev --port 4322',
     url: 'http://localhost:4322/cart',
     reuseExistingServer: true,
     timeout: 120_000,
