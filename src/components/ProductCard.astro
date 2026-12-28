@@ -44,12 +44,24 @@ const formattedPrice = new Intl.NumberFormat('es-AR', {
       {product.stock === 0 ? (
         <span class="text-red-500 text-xs font-bold uppercase">Sin stock</span>
       ) : (
-        <a
-          href={`/product?id=${product.id}`}
-          class="bg-brand-600 hover:bg-brand-700 text-white px-3 py-2 rounded-lg text-sm font-medium transition-colors"
-        >
-          Ver
-        </a>
+        <>
+          <a
+            href={`/product?id=${product.id}`}
+            class="bg-gray-100 hover:bg-gray-200 text-gray-700 px-3 py-2 rounded-lg text-sm font-medium transition-colors"
+          >
+            Ver
+          </a>
+          <a
+            href="javascript:void(0)"
+            class="bg-brand-600 hover:bg-brand-700 text-white px-3 py-2 rounded-lg text-sm font-medium transition-colors ms-2"
+            data-add-to-cart
+            data-product-id={product.id}
+            data-product-name={product.name}
+            data-product-price={product.price}
+          >
+            Añadir al carrito
+          </a>
+        </>
       )}
     </div>
   </div>

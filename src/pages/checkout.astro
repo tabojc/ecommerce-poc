@@ -145,10 +145,6 @@ import Layout from '../components/Layout.astro';
   <script>
     import { clearCart, getCart } from '../lib/cart';
 
-    const cart = getCart();
-    const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
-    const subtotal = cart.reduce((sum, item) => sum + item.price * item.quantity, 0);
-
     function formatPrice(cents: number): string {
       return new Intl.NumberFormat('es-AR', {
         style: 'currency',
@@ -157,10 +153,28 @@ import Layout from '../components/Layout.astro';
       }).format(cents / 100);
     }
 
-    const cartCount = document.getElementById('cart-count');
-    if (cartCount) cartCount.textContent = String(totalItems);
-    document.getElementById('checkout-items')!.textContent = `${totalItems} producto(s)`;
-    document.getElementById('checkout-total')!.textContent = formatPrice(subtotal);
+    // Solo se ejecuta en el navegador (localStorage disponible)
+    if (typeof window !== 'undefined') {
+      const cart = getCart();
+      const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
+      const subtotal = cart.reduce((sum, item) => sum + item.price * item.quantity, 0);
+      const cartCount = document.getElementById('cart-count');
+      const itemsElem = document.getElementById('checkout-items');
+      const totalElem = document.getElementById('checkout-total');
+
+      if (cartCount) cartCount.textContent = String(totalItems);
+      if (itemsElem) itemsElem.textContent = `${totalItems} producto(s)`;
+      if (totalElem) totalElem.textContent = formatPrice(subtotal);
+
+      window.addEventListener('cart-updated', () => {
+        const cart2 = getCart();
+        const totalItems2 = cart2.reduce((sum, item) => sum + item.quantity, 0);
+        const subtotal2 = cart2.reduce((sum, item) => sum + item.price * item.quantity, 0);
+        if (cartCount) cartCount.textContent = String(totalItems2);
+        if (itemsElem) itemsElem.textContent = `${totalItems2} producto(s)`;
+        if (totalElem) totalElem.textContent = formatPrice(subtotal2);
+      });
+    }
 
     const form = document.getElementById('checkout-form') as HTMLFormElement;
     const fields = document.getElementById('checkout-fields')!;
@@ -168,7 +182,7 @@ import Layout from '../components/Layout.astro';
     const errorBox = document.getElementById('checkout-error')!;
     const submitButton = document.getElementById('checkout-button') as HTMLButtonElement;
 
-    if (cart.length === 0) {
+    if (getCart().length === 0) {
       submitButton.disabled = true;
       submitButton.textContent = 'Tu carrito está vacío';
     }
@@ -188,17 +202,10 @@ import Layout from '../components/Layout.astro';
       clearError();
 
       const customerName = (document.getElementById('customer-name') as HTMLInputElement).value.trim();
-      const customerPhone = (
-        document.getElementById('customer-phone') as HTMLInputElement
-      ).value.trim();
-      const customerEmail = (
-        document.getElementById('customer-email') as HTMLInputElement
-      ).value.trim();
-      const paymentMethod =
-        (document.getElementById('payment-method') as HTMLSelectElement | null)?.value ?? '';
-      const paymentReference = (
-        document.getElementById('payment-reference') as HTMLInputElement
-      ).value.trim();
+      const customerPhone = (document.getElementById('customer-phone') as HTMLInputElement).value.trim();
+      const customerEmail = (document.getElementById('customer-email') as HTMLInputElement).value.trim();
+      const paymentMethod = (document.getElementById('payment-method') as HTMLSelectElement | null)?.value ?? '';
+      const paymentReference = (document.getElementById('payment-reference') as HTMLInputElement).value.trim();
 
       if (!customerName || !customerPhone || !customerEmail) {
         showError('Completá nombre, teléfono y email.');
@@ -212,6 +219,8 @@ import Layout from '../components/Layout.astro';
         showError('Ingresá el número de operación o referencia del pago.');
         return;
       }
+
+      const cart = getCart();
       if (cart.length === 0) {
         showError('Tu carrito está vacío.');
         return;
@@ -249,7 +258,8 @@ import Layout from '../components/Layout.astro';
         }
 
         clearCart();
-        if (cartCount) cartCount.textContent = '0';
+        const cartCountElem = document.getElementById('cart-count');
+        if (cartCountElem) cartCountElem.textContent = '0';
         document.getElementById('checkout-order-id')!.textContent = `#${String(data.order_id)}`;
         document.getElementById('checkout-success-total')!.textContent = formatPrice(Number(data.total));
         fields.classList.add('hidden');

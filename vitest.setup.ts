@@ -29,6 +29,9 @@ Object.defineProperty(global, 'localStorage', {
 Object.defineProperty(global, 'window', {
   value: {
     localStorage: localStorageMock,
+    dispatchEvent: () => {},
+    removeEventListener: () => {},
+    addEventListener: () => {},
   },
   writable: true,
   configurable: true,

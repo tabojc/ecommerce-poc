@@ -91,4 +91,57 @@ import '../styles/tailwind.css';
       </div>
     </footer>
   </body>
+
+  <script>
+    import { addToCart, notifyCartUpdate } from '../lib/cart';
+    import type { CartProduct } from '../lib/cart';
+
+    const countEl = document.getElementById('cart-count');
+    const isBrowser = typeof window !== 'undefined' && typeof localStorage !== 'undefined';
+
+    function readCartCount(): number {
+      if (!isBrowser) return 0;
+      try {
+        const stored = localStorage.getItem('cart');
+        if (!stored) return 0;
+        const items = JSON.parse(stored);
+        return items.reduce((sum: number, item: { quantity: number }) => sum + item.quantity, 0);
+      } catch {
+        return 0;
+      }
+    }
+
+    function refreshCount(): void {
+      if (!countEl) return;
+      countEl.textContent = String(readCartCount());
+    }
+
+    if (isBrowser) {
+      refreshCount();
+
+      window.addEventListener('cart-updated', refreshCount);
+
+      document.addEventListener('click', (e) => {
+        const target = e.target as HTMLElement | null;
+        if (!target) return;
+        const button = target.closest('[data-add-to-cart]');
+        if (!button) return;
+
+        e.preventDefault();
+        const productId = Number(button.getAttribute('data-product-id'));
+        const productName = button.getAttribute('data-product-name') ?? '';
+        const productPrice = Number(button.getAttribute('data-product-price') ?? '0');
+        if (Number.isNaN(productId)) return;
+
+        const repo: CartProduct = {
+          id: productId,
+          name: productName,
+          price: productPrice,
+        };
+        addToCart(repo);
+        notifyCartUpdate();
+        refreshCount();
+      });
+    }
+  </script>
 </html>
